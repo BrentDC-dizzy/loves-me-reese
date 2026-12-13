@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Loves Me, Loves Me Not...</title>
+    <title>Loves Me — White Zinnia (Cottagecore)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -61,30 +61,6 @@
             background: #6bc4f8;
         }
 
-        #loading {
-            position: absolute;
-            inset: var(--pad);
-            border-radius: clamp(6px, 1.4vmin, 10px);
-            background: linear-gradient(180deg, #8cd4fc 0%, #e4f6ff 42%, #fde8d6 68%, #9ce072 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            color: #2c4a32;
-            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.65);
-            font-weight: bold;
-            letter-spacing: 1px;
-            z-index: 5;
-            transition: opacity 0.35s ease;
-        }
-
-        #loading.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* Maximizes usable play area on phone screens */
         @media (max-width: 540px) {
             body {
                 padding:
@@ -106,1685 +82,1855 @@
 
 <body>
     <div class="frame">
-        <div id="loading">
-            <div>Please wait, mahal ko...</div>
-            <div style="font-size: 11px; opacity: 0.85;">I love youuuuuuu!!</div>
-        </div>
         <canvas id="screen" width="180" height="240"></canvas>
     </div>
 
-    <!-- Web Audio SFX Synthesis -->
     <script>
-        let audioCtx = null;
+        (() => {
+            "use strict";
 
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            // ---------- Web Audio SFX Synthesis ----------
+            let audioCtx = null;
+
+            function initAudio() {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!audioCtx) audioCtx = new Ctx();
+                if (audioCtx.state === "suspended") audioCtx.resume();
             }
-            if (audioCtx.state === "suspended") {
-                audioCtx.resume();
-            }
-        }
 
-        function playSFX(type) {
-            initAudio();
-            if (!audioCtx) return;
+            function playSFX(type) {
+                initAudio();
+                if (!audioCtx) return;
 
-            const now = audioCtx.currentTime;
+                const now = audioCtx.currentTime;
 
-            if (type === "pluck") {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.type = "triangle";
-                osc.frequency.setValueAtTime(450, now);
-                osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
-
-                gain.gain.setValueAtTime(0.25, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
-
-                osc.start(now);
-                osc.stop(now + 0.08);
-
-            } else if (type === "loves_me") {
-                const notes = [523.25, 659.25, 783.99, 1046.50];
-                notes.forEach((freq, i) => {
-                    const t = now + i * 0.045;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.14, t);
-                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.22);
-
-                    osc.start(t);
-                    osc.stop(t + 0.25);
-                });
-
-            } else if (type === "loves_me_not") {
-                const notes = [392.00, 329.63];
-                notes.forEach((freq, i) => {
-                    const t = now + i * 0.09;
+                if (type === "pluck") {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
 
                     osc.type = "triangle";
-                    osc.frequency.setValueAtTime(freq, t);
-                    osc.frequency.linearRampToValueAtTime(freq - 30, t + 0.16);
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
 
-                    gain.gain.setValueAtTime(0.12, t);
-                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.2);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
 
-                    osc.start(t);
-                    osc.stop(t + 0.22);
-                });
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === "loves_me") {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const t = now + i * 0.045;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
 
-            } else if (type === "finale") {
-                const chord = [392.00, 523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
-                chord.forEach((freq, i) => {
-                    const t = now + i * 0.04;
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.14, t);
+                        gain.gain.exponentialRampToValueAtTime(0.005, t + 0.22);
+
+                        osc.start(t);
+                        osc.stop(t + 0.25);
+                    });
+                } else if (type === "loves_me_not") {
+                    const notes = [392.00, 329.63];
+                    notes.forEach((freq, i) => {
+                        const t = now + i * 0.09;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, t);
+                        osc.frequency.linearRampToValueAtTime(freq - 30, t + 0.16);
+
+                        gain.gain.setValueAtTime(0.12, t);
+                        gain.gain.exponentialRampToValueAtTime(0.005, t + 0.2);
+
+                        osc.start(t);
+                        osc.stop(t + 0.22);
+                    });
+                } else if (type === "finale") {
+                    const chord = [392.00, 523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
+                    chord.forEach((freq, i) => {
+                        const t = now + i * 0.04;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.type = (i & 1) === 0 ? "triangle" : "sine";
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.12, t);
+                        gain.gain.exponentialRampToValueAtTime(0.005, t + 0.4);
+
+                        osc.start(t);
+                        osc.stop(t + 0.45);
+                    });
+                } else if (type === "reset") {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
 
-                    osc.type = i % 2 === 0 ? "triangle" : "sine";
-                    osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.12, t);
-                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.4);
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(900, now + 0.16);
 
-                    osc.start(t);
-                    osc.stop(t + 0.45);
-                });
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.16);
 
-            } else if (type === "reset") {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(300, now);
-                osc.frequency.exponentialRampToValueAtTime(900, now + 0.16);
-
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.16);
-
-                osc.start(now);
-                osc.stop(now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                }
             }
-        }
 
-        window.playSFX = playSFX;
-    </script>
+            // ---------- Engine Setup & Helpers ----------
+            const W = 180;
+            const H = 240;
+            const TAU = Math.PI * 2;
+            const CX_BASE = 88;
+            const CY_BASE = 118;
+            const STEM_BOTTOM_X = 88;
+            const STEM_BOTTOM_Y = 224;
 
-    <!-- Pure Python high-fidelity pixel-art engine -->
-    <script id="python-code" type="text/plain">
-import math
-import random
-from js import window
-
-W, H = 180, 240
-CX_BASE, CY_BASE = 88, 118
-STEM_BOTTOM = (88, 224)
-
-buf = bytearray(W * H * 4)
-BG_BUF = bytearray(W * H * 4)
-CANOPY_SPANS = []  # Fast parallax overlay spans for overhanging tree branches
-
-BAYER = [
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
-]
-
-def lerp_col(a, b, t):
-    if t <= 0.0: return a
-    if t >= 1.0: return b
-    return (
-        int(a[0] + (b[0] - a[0]) * t),
-        int(a[1] + (b[1] - a[1]) * t),
-        int(a[2] + (b[2] - a[2]) * t),
-    )
-
-def pset(target, x, y, r, g, b):
-    if 0 <= x < W and 0 <= y < H:
-        i = (y * W + x) << 2
-        target[i] = r
-        target[i + 1] = g
-        target[i + 2] = b
-        target[i + 3] = 255
-
-def pblend(target, x, y, r, g, b, alpha):
-    if 0 <= x < W and 0 <= y < H:
-        i = (y * W + x) << 2
-        inv = 1.0 - alpha
-        target[i] = int(target[i] * inv + r * alpha)
-        target[i + 1] = int(target[i + 1] * inv + g * alpha)
-        target[i + 2] = int(target[i + 2] * inv + b * alpha)
-        target[i + 3] = 255
-
-def draw_line_thick(target, x0, y0, x1, y1, col, thickness=1):
-    steps = max(1, int(max(abs(x1 - x0), abs(y1 - y0))))
-    r, g, b = col
-    for s in range(steps + 1):
-        t = s / steps
-        x = int(round(x0 + (x1 - x0) * t))
-        y = int(round(y0 + (y1 - y0) * t))
-        if thickness == 1:
-            pset(target, x, y, r, g, b)
-        else:
-            for dx in range(-thickness // 2, thickness // 2 + 1):
-                pset(target, x + dx, y, r, g, b)
-
-def draw_ellipse_filled(target, cx, cy, rx, ry, col):
-    r, g, b = col
-    for dy in range(-ry, ry + 1):
-        for dx in range(-rx, rx + 1):
-            if (dx * dx) / (rx * rx + 0.01) + (dy * dy) / (ry * ry + 0.01) <= 1.0:
-                pset(target, cx + dx, cy + dy, r, g, b)
-
-def draw_shadow_oval(cx, cy, rx, ry, alpha=0.28):
-    for dy in range(-ry, ry + 1):
-        for dx in range(-rx, rx + 1):
-            if (dx * dx) / (rx * rx + 0.01) + (dy * dy) / (ry * ry + 0.01) <= 1.0:
-                pblend(buf, cx + dx, cy + dy, 24, 62, 42, alpha)
-
-# ---------- 5x7 Pixel Font ----------
-FONT = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-    "C": [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
-    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
-    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
-    "G": [".####", "#....", "#....", "#..##", "#...#", "#...#", ".####"],
-    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
-    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-    "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "#...#"],
-    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
-    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
-    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
-    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
-    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
-    "W": ["#...#", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#"],
-    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
-    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
-    " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
-}
-
-def draw_text(text, y, main_col, hi_col, outline_col=(24, 38, 42), scale=2):
-    char_w = 6 * scale
-    total_w = len(text) * char_w - scale
-    x0 = (W - total_w) // 2
-    or_, og, ob = outline_col
-    mr, mg, mb = main_col
-    hr, hg, hb = hi_col
-
-    for idx, ch in enumerate(text):
-        glyph = FONT.get(ch, FONT[" "])
-        gx = x0 + idx * char_w
-        for row_i, row in enumerate(glyph):
-            for col_i, bit in enumerate(row):
-                if bit == "#":
-                    px = gx + col_i * scale
-                    py = y + row_i * scale
-                    for sy in range(scale):
-                        for sx in range(scale):
-                            bx, by = px + sx, py + sy
-                            pset(buf, bx - 1, by, or_, og, ob)
-                            pset(buf, bx + 1, by, or_, og, ob)
-                            pset(buf, bx, by - 1, or_, og, ob)
-                            pset(buf, bx, by + 1, or_, og, ob)
-                            pset(buf, bx + 1, by + 2, or_, og, ob)
-
-    for idx, ch in enumerate(text):
-        glyph = FONT.get(ch, FONT[" "])
-        gx = x0 + idx * char_w
-        for row_i, row in enumerate(glyph):
-            r, g, b = (hr, hg, hb) if row_i <= 1 else (mr, mg, mb)
-            for col_i, bit in enumerate(row):
-                if bit == "#":
-                    px = gx + col_i * scale
-                    py = y + row_i * scale
-                    for sy in range(scale):
-                        for sx in range(scale):
-                            pset(buf, px + sx, py + sy, r, g, b)
-
-# ---------- Sprite Compiler for High-Fidelity Pixel Art ----------
-def compile_sprite(rows, palette):
-    """Pre-compiles an ASCII sprite into (normal_pixels, flipped_pixels) centered horizontally, bottom-aligned."""
-    h = len(rows)
-    w = max(len(r) for r in rows)
-    cx = w // 2
-    normal = []
-    flipped = []
-    for y, row in enumerate(rows):
-        dy = y - h + 1
-        for x, ch in enumerate(row):
-            col = palette.get(ch)
-            if col is not None:
-                r, g, b = col
-                normal.append((x - cx, dy, r, g, b))
-                flipped.append(((w - 1 - x) - cx, dy, r, g, b))
-    return normal, flipped
-
-def draw_compiled_sprite(sprite_pair, x, y, flip_x=False):
-    ix, iy = int(round(x)), int(round(y))
-    pixels = sprite_pair[1] if flip_x else sprite_pair[0]
-    for dx, dy, r, g, b in pixels:
-        px = ix + dx
-        py = iy + dy
-        if 0 <= px < W and 0 <= py < H:
-            i = (py * W + px) << 2
-            buf[i] = r
-            buf[i + 1] = g
-            buf[i + 2] = b
-            buf[i + 3] = 255
-
-# ---------- Foliage Cluster Painter (Pixel-Art Clump Technique) ----------
-def paint_foliage_clusters(target, mask, clusters, pal, seed=7):
-    rng = random.Random(seed)
-    c_out, c_deep, c_mid, c_lt, c_hi = pal
-    blob_pts = {}
-    for cx, cy, rx, ry, tier in clusters:
-        for dy in range(-ry - 1, ry + 2):
-            for dx in range(-rx - 1, rx + 2):
-                nx = dx / (rx + 0.2)
-                ny = dy / (ry + 0.2)
-                n2 = nx * nx + ny * ny
-                px, py = cx + dx, cy + dy
-                if 0 <= px < W and 0 <= py < H:
-                    wobble = 0.14 * math.sin(px * 0.7 + py * 0.5)
-                    if n2 <= 1.0 + wobble:
-                        shade = (-ny * 0.65 - nx * 0.35) + tier * 0.35
-                        prev = blob_pts.get((px, py))
-                        if prev is None or shade > prev:
-                            blob_pts[(px, py)] = shade
-
-    for (px, py) in list(blob_pts.keys()):
-        for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            nx, ny = px + ox, py + oy
-            if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in blob_pts:
-                pset(target, nx, ny, c_out[0], c_out[1], c_out[2])
-                if mask is not None:
-                    mask[ny * W + nx] = 1
-
-    for (px, py), shade in blob_pts.items():
-        d = (BAYER[py & 3][px & 3] / 16.0 - 0.5) * 0.24
-        val = shade + d
-        if val > 0.62:
-            col = c_hi
-        elif val > 0.22:
-            col = c_lt
-        elif val > -0.22:
-            col = c_mid
-        else:
-            col = c_deep
-        pset(target, px, py, col[0], col[1], col[2])
-        if mask is not None:
-            mask[py * W + px] = 1
-
-    for cx, cy, rx, ry, tier in clusters:
-        if tier >= 0:
-            for _ in range(max(2, rx // 3)):
-                lx = cx + rng.randint(-rx + 2, rx - 2)
-                ly = cy + rng.randint(-ry + 1, 0)
-                if (lx, ly) in blob_pts:
-                    pset(target, lx, ly, c_hi[0], c_hi[1], c_hi[2])
-
-# ---------- Background Construction (Moodboard Inspired) ----------
-def build_background():
-    global CANOPY_SPANS
-    rng = random.Random(2026)
-
-    # 1. Dreamy Vibrant-Pastel Sky Gradient
-    sky_top = (76, 174, 245)
-    sky_mid = (132, 212, 254)
-    sky_low = (196, 238, 252)
-    sky_hor = (255, 240, 214)
-
-    for y in range(122):
-        t = y / 112.0
-        bands = 14
-        v = min(1.0, t) * bands
-        i = int(v)
-        frac = v - i
-        for x in range(W):
-            k = min(bands, i + (1 if frac > BAYER[y & 3][x & 3] / 16.0 else 0))
-            kt = k / bands
-            if kt < 0.40:
-                col = lerp_col(sky_top, sky_mid, kt / 0.40)
-            elif kt < 0.76:
-                col = lerp_col(sky_mid, sky_low, (kt - 0.40) / 0.36)
-            else:
-                col = lerp_col(sky_low, sky_hor, (kt - 0.76) / 0.24)
-            pset(BG_BUF, x, y, col[0], col[1], col[2])
-
-    # 2. Soft Diagonal Pastel Sunbeams
-    beam_centers = [32, 56, 78, 102, 128]
-    beam_widths = [9, 13, 8, 11, 7]
-    for y in range(0, 112):
-        fade = max(0.0, 1.0 - (y / 116.0) ** 1.3)
-        for x in range(W):
-            sx = x - y * 0.34
-            for bc, bw in zip(beam_centers, beam_widths):
-                dist = abs(sx - bc)
-                if dist < bw:
-                    a = (1.0 - dist / bw) * 0.19 * fade
-                    if a > 0.02:
-                        pblend(BG_BUF, x, y, 255, 252, 224, a)
-
-    # 3. Distant Misty Pastel Hills & Forest Treeline
-    for x in range(W):
-        y_far = int(85 + 5 * math.sin(x * 0.028 + 0.6) + 2.5 * math.cos(x * 0.075))
-        for y in range(y_far, 114):
-            depth = (y - y_far) / 28.0
-            c = lerp_col((148, 208, 206), (104, 174, 174), min(1.0, depth))
-            pset(BG_BUF, x, y, c[0], c[1], c[2])
-
-    for x in range(W):
-        scallop = abs(math.sin(x * 0.16)) * 4.5 + math.sin(x * 0.055) * 3.5
-        y_tree = int(96 - scallop)
-        for y in range(y_tree, 116):
-            dy = y - y_tree
-            if dy < 2:
-                c = (118, 186, 138)
-            elif dy < 6:
-                c = (74, 148, 114) if BAYER[y & 3][x & 3] < 10 else (58, 128, 102)
-            else:
-                c = (52, 116, 94)
-            pset(BG_BUF, x, y, c[0], c[1], c[2])
-
-    # 4. Sunlit Rolling Cottagecore Meadow
-    def hill_y(x):
-        return int(108 + 4.5 * math.sin(x * 0.026 - 0.5) + 2.0 * math.cos(x * 0.06))
-
-    for x in range(W):
-        hy = hill_y(x)
-        for y in range(hy, H):
-            gy = (y - hy) / float(H - hy)
-            glade_d = math.hypot((x - 86) * 0.85, (y - 166) * 1.1)
-            sunlit = max(0.0, 1.0 - glade_d / 74.0)
-
-            dith = (BAYER[y & 3][x & 3] / 16.0 - 0.5) * 0.14
-            t = max(0.0, min(1.0, gy + dith - sunlit * 0.38))
-
-            if t < 0.24:
-                col = (158, 226, 98)
-            elif t < 0.52:
-                col = (116, 204, 84)
-            elif t < 0.78:
-                col = (76, 168, 76)
-            else:
-                col = (48, 128, 68)
-            pset(BG_BUF, x, y, col[0], col[1], col[2])
-
-    # Soft cool shadow cast under the left oak tree
-    for y in range(108, 136):
-        for x in range(0, 58):
-            d = math.hypot((x - 22) * 0.8, (y - 122) * 1.8)
-            if d < 26:
-                pblend(BG_BUF, x, y, 30, 88, 66, 0.34 * (1.0 - d / 26.0))
-
-    # Subtle pixel grass tufts scattered across the meadow
-    for _ in range(115):
-        tx = rng.randint(6, W - 7)
-        ty = rng.randint(114, 232)
-        hi = (176, 238, 118) if ty < 178 else (106, 194, 86)
-        sh = (62, 146, 68) if ty < 178 else (38, 108, 58)
-        pset(BG_BUF, tx, ty, sh[0], sh[1], sh[2])
-        pset(BG_BUF, tx + 1, ty, sh[0], sh[1], sh[2])
-        pset(BG_BUF, tx - 1, ty - 1, hi[0], hi[1], hi[2])
-        pset(BG_BUF, tx + 2, ty - 1, hi[0], hi[1], hi[2])
-
-    # 5. Winding Cottagecore Sandy Dirt Path
-    path_pts = [
-        (135, 113, 6), (130, 118, 8), (120, 125, 10), (105, 133, 13),
-        (88, 143, 16), (72, 155, 20), (60, 170, 24), (56, 186, 28),
-        (64, 204, 32), (78, 222, 36), (90, 240, 42),
-    ]
-    for idx in range(len(path_pts) - 1):
-        x0, y0, w0 = path_pts[idx]
-        x1, y1, w1 = path_pts[idx + 1]
-        steps = max(1, int(abs(y1 - y0)))
-        for s in range(steps + 1):
-            t = s / steps
-            px = int(round(x0 + (x1 - x0) * t))
-            py = int(round(y0 + (y1 - y0) * t))
-            pw = int(round(w0 + (w1 - w0) * t))
-            half = pw // 2
-            for dx in range(-half, half + 1):
-                rx = px + dx
-                if 0 <= rx < W and 0 <= py < H:
-                    edge_n = abs(dx) / max(1.0, float(half))
-                    wob = 0.14 * math.sin(py * 0.45 + dx * 0.3)
-                    if edge_n + wob > 1.02:
-                        continue
-                    stip = ((rx * 5 + py * 3) & 7)
-                    if edge_n > 0.80:
-                        col = (188, 154, 108) if stip > 2 else (138, 184, 86)
-                    elif edge_n > 0.52:
-                        col = (228, 198, 142) if stip != 0 else (206, 172, 118)
-                    else:
-                        col = (248, 228, 178) if stip > 1 else (234, 208, 154)
-                    pset(BG_BUF, rx, py, col[0], col[1], col[2])
-
-    stones = [(133, 116, 2, 1), (126, 121, 3, 1), (116, 127, 3, 1), (103, 134, 3, 2), (87, 144, 4, 2)]
-    for sx, sy, srx, sry in stones:
-        draw_ellipse_filled(BG_BUF, sx, sy + 1, srx, sry, (152, 138, 124))
-        draw_ellipse_filled(BG_BUF, sx, sy, srx, sry, (226, 222, 212))
-        pset(BG_BUF, sx - 1, sy, 250, 248, 240)
-
-    # 6. Cozy Distant Cottagecore House
-    for x in range(119, 169):
-        for y in range(113, 117):
-            pblend(BG_BUF, x, y, 28, 78, 52, 0.38)
-
-    # Cobblestone Chimney
-    for cy in range(67, 84):
-        for cx in range(142, 149):
-            if cx == 142 or cx == 148:
-                col = (74, 86, 108)
-            elif cy == 67:
-                col = (212, 224, 236)
-            else:
-                brick = ((cx + (cy // 2) * 3) % 4)
-                if brick == 0:
-                    col = (128, 152, 174)
-                elif brick == 1:
-                    col = (178, 202, 218)
-                elif brick == 2:
-                    col = (154, 178, 198)
-                else:
-                    col = (104, 126, 150)
-            pset(BG_BUF, cx, cy, col[0], col[1], col[2])
-    for cx in range(141, 150):
-        pset(BG_BUF, cx, 66, 74, 86, 108)
-        pset(BG_BUF, cx, 67, 198, 214, 228)
-        pset(BG_BUF, cx, 68, 96, 112, 134)
-
-    # Cottage Main Walls
-    for wy in range(96, 114):
-        for wx in range(122, 164):
-            if wx in (122, 141, 163):
-                col = (94, 54, 42)
-            elif wy == 113:
-                col = (118, 122, 132)
-            elif wy <= 98:
-                col = (178, 142, 124)
-            elif wx < 141:
-                col = (224, 186, 164) if (wy & 1) == 0 else (206, 162, 144)
-            else:
-                col = (248, 232, 204) if ((wx + wy) % 7 != 0) else (236, 216, 184)
-            pset(BG_BUF, wx, wy, col[0], col[1], col[2])
-
-    # Front Gable Triangle
-    for gy in range(79, 97):
-        span = int((gy - 79) * 0.72)
-        for gx in range(152 - span, 153 + span):
-            if 141 <= gx <= 164:
-                if gx == 152 or gy == 95:
-                    col = (106, 62, 46)
-                elif gy < 84:
-                    col = (222, 202, 174)
-                else:
-                    col = (250, 236, 210)
-                pset(BG_BUF, gx, gy, col[0], col[1], col[2])
-
-    # Sloped Terracotta Shingled Roof
-    for ry in range(78, 98):
-        t = (ry - 78) / 19.0
-        left_x = int(134 - t * 16)
-        right_x = int(152 - t * 12)
-        for rx in range(left_x, right_x + 1):
-            if rx == left_x or rx == right_x or ry == 78 or ry == 97:
-                col = (88, 38, 40)
-            else:
-                row_mod = (ry - 78) % 3
-                tile_mod = (rx + (ry // 3) * 2) % 4
-                if row_mod == 0:
-                    col = (240, 146, 112) if tile_mod != 0 else (216, 114, 88)
-                elif row_mod == 1:
-                    col = (212, 102, 78) if tile_mod != 0 else (188, 84, 66)
-                else:
-                    col = (164, 68, 56)
-            pset(BG_BUF, rx, ry, col[0], col[1], col[2])
-
-    # Front-Right Gable Roof Bargeboards
-    for step in range(20):
-        gy = 78 + step
-        lx = int(152 - step * 0.65)
-        rx = int(153 + step * 0.72)
-        for dx in (-1, 0, 1):
-            pset(BG_BUF, lx + dx, gy, 92, 42, 40)
-            pset(BG_BUF, rx + dx, gy, 92, 42, 40)
-        pset(BG_BUF, lx, gy - 1, 232, 134, 100)
-        pset(BG_BUF, rx, gy - 1, 198, 92, 72)
-
-    # Cozy Arched Wooden Front Door
-    for dy in range(103, 114):
-        for dx in range(130, 137):
-            if dy == 103 and dx in (130, 136):
-                continue
-            if dx in (130, 136) or dy == 103:
-                col = (72, 38, 30)
-            else:
-                col = (138, 82, 54) if (dx & 1) == 0 else (116, 66, 44)
-            pset(BG_BUF, dx, dy, col[0], col[1], col[2])
-    pset(BG_BUF, 134, 109, 252, 224, 128)
-
-    # Upstairs Gable Window & Flowerbox
-    for wy in range(86, 92):
-        for wx in range(149, 156):
-            if wx in (149, 155) or wy in (86, 91):
-                col = (94, 54, 42)
-            elif wx == 152 or wy == 89:
-                col = (146, 96, 70)
-            else:
-                col = (255, 240, 168) if wy == 87 else (152, 206, 246)
-            pset(BG_BUF, wx, wy, col[0], col[1], col[2])
-    for wx in range(149, 156):
-        pset(BG_BUF, wx, 92, 128, 76, 48)
-        if wx & 1:
-            pset(BG_BUF, wx, 91, 118, 202, 82)
-            pset(BG_BUF, wx, 90, 255, 148, 188)
-
-    # Downstairs Mullioned Glowing Window & Shutters
-    for wy in range(101, 109):
-        for wx in range(148, 157):
-            if wx in (148, 156) or wy in (101, 108):
-                col = (88, 50, 38)
-            elif wx == 152 or wy == 104:
-                col = (128, 80, 56)
-            else:
-                col = (255, 232, 142) if wy < 105 else (246, 198, 98)
-            pset(BG_BUF, wx, wy, col[0], col[1], col[2])
-    for wy in range(101, 108):
-        pset(BG_BUF, 147, wy, 138, 178, 124)
-        pset(BG_BUF, 157, wy, 138, 178, 124)
-
-    # Climbing Ivy & Garden Shrubs Hugging the Cottage
-    cottage_vines = [
-        (162, 100, 5, 4, 0), (165, 106, 6, 5, 0), (158, 111, 6, 4, 1),
-        (144, 112, 5, 3, 1), (123, 112, 5, 4, 0), (144, 96, 4, 3, 1),
-        (158, 94, 4, 3, 1),
-    ]
-    ivy_pal = ((28, 76, 54), (48, 124, 66), (86, 178, 76), (138, 218, 92), (186, 242, 124))
-    paint_foliage_clusters(BG_BUF, None, cottage_vines, ivy_pal, seed=31)
-    for rx, ry in [(163, 103), (160, 110), (124, 111), (145, 96), (158, 94), (144, 112)]:
-        pset(BG_BUF, rx, ry, 255, 146, 188)
-        pset(BG_BUF, rx + 1, ry, 255, 212, 228)
-
-    # 7. Rustic Wooden Fence on the Right Hillside
-    fence_xs = [122, 134, 146, 158, 170]
-    fence_y_base = 148
-    for ry_off in (-11, -5):
-        for fx in range(120, 178):
-            fy = fence_y_base + ry_off + int(math.sin(fx * 0.04) * 1.2)
-            pset(BG_BUF, fx, fy - 1, 78, 44, 34)
-            pset(BG_BUF, fx, fy, 198, 138, 92)
-            pset(BG_BUF, fx, fy + 1, 148, 94, 60)
-            pset(BG_BUF, fx, fy + 2, 78, 44, 34)
-    for fx in fence_xs:
-        fy0 = fence_y_base - 15 + int(math.sin(fx * 0.04) * 1.2)
-        fy1 = fence_y_base + 1 + int(math.sin(fx * 0.04) * 1.2)
-        for py in range(fy0, fy1):
-            pset(BG_BUF, fx - 2, py, 78, 44, 34)
-            pset(BG_BUF, fx - 1, py, 214, 156, 108)
-            pset(BG_BUF, fx, py, 168, 108, 68)
-            pset(BG_BUF, fx + 1, py, 124, 74, 48)
-            pset(BG_BUF, fx + 2, py, 78, 44, 34)
-        for dx in range(-1, 2):
-            pset(BG_BUF, fx + dx, fy0 - 1, 78, 44, 34)
-            pset(BG_BUF, fx + dx, fy0, 232, 182, 134)
-        pset(BG_BUF, fx - 2, fy1, 56, 142, 62)
-        pset(BG_BUF, fx + 2, fy1, 88, 186, 78)
-        pset(BG_BUF, fx + 3, fy1 - 1, 255, 252, 230)
-
-    # 8. Hero Left Oak Tree Trunk
-    for ty in range(68, 124):
-        spread = max(0, (ty - 108) // 2)
-        lx = 14 - spread
-        rx = 24 + spread
-        for tx in range(lx, rx + 1):
-            if tx == lx or tx == rx:
-                col = (52, 34, 36)
-            elif tx < lx + 3:
-                col = (132, 86, 62)
-            elif tx < rx - 3:
-                col = (98, 62, 48) if ((tx + ty) % 5 != 0) else (78, 48, 42)
-            else:
-                col = (68, 44, 42)
-            pset(BG_BUF, tx, ty, col[0], col[1], col[2])
-    draw_line_thick(BG_BUF, 18, 76, 36, 62, (74, 46, 42), 3)
-    draw_line_thick(BG_BUF, 16, 74, 4, 58, (88, 56, 46), 3)
-
-    # 9. Lush Meadow Wildflowers
-    flower_types = [
-        ((248, 92, 108), (255, 198, 128)),
-        ((255, 224, 88), (255, 252, 196)),
-        ((255, 255, 252), (255, 212, 82)),
-        ((204, 152, 255), (242, 216, 255)),
-        ((255, 146, 196), (255, 226, 240)),
-    ]
-    for _ in range(95):
-        fx = rng.randint(6, W - 7)
-        fy = rng.randint(120, 232)
-        if 78 < fx < 98 and fy > 192:
-            continue
-        if abs(fx - (88 - (fy - 143) * 0.28)) < 12 and 140 < fy < 210:
-            continue
-        petal_c, core_c = rng.choice(flower_types)
-        pset(BG_BUF, fx, fy + 1, 56, 142, 62)
-        pset(BG_BUF, fx, fy + 2, 42, 114, 54)
-        pset(BG_BUF, fx, fy, core_c[0], core_c[1], core_c[2])
-        pset(BG_BUF, fx - 1, fy, petal_c[0], petal_c[1], petal_c[2])
-        pset(BG_BUF, fx + 1, fy, petal_c[0], petal_c[1], petal_c[2])
-        pset(BG_BUF, fx, fy - 1, petal_c[0], petal_c[1], petal_c[2])
-        if rng.random() < 0.45:
-            pset(BG_BUF, fx, fy + 1, petal_c[0], petal_c[1], petal_c[2])
-
-    # 10. Foreground Framing Pastel Pink Blossom Bushes
-    blossom_pal = ((88, 34, 62), (146, 56, 98), (218, 96, 146), (248, 154, 196), (255, 218, 236))
-    bush_leaf_pal = ((24, 64, 52), (38, 102, 64), (66, 154, 76), (118, 202, 92), (168, 232, 122))
-
-    paint_foliage_clusters(BG_BUF, None, [
-        (10, 226, 24, 18, -1), (32, 234, 18, 14, -1), (6, 204, 18, 14, 0),
-    ], bush_leaf_pal, seed=55)
-    paint_foliage_clusters(BG_BUF, None, [
-        (8, 214, 14, 11, 0), (24, 224, 13, 10, 1), (10, 234, 14, 10, 0),
-        (36, 234, 10, 8, 1), (2, 196, 11, 9, 1),
-    ], blossom_pal, seed=56)
-
-    paint_foliage_clusters(BG_BUF, None, [
-        (170, 226, 22, 18, -1), (150, 235, 16, 12, -1), (176, 208, 14, 12, 0),
-    ], bush_leaf_pal, seed=61)
-    paint_foliage_clusters(BG_BUF, None, [
-        (170, 218, 13, 10, 1), (154, 228, 12, 9, 1), (174, 234, 12, 9, 0),
-        (142, 236, 9, 7, 1),
-    ], blossom_pal, seed=62)
-
-    # 11. Parallax Canopy Overlay (Upper-Left Oak + Upper-Right Sakura Branch)
-    canopy_buf = bytearray(W * H * 4)
-    canopy_mask = bytearray(W * H)
-
-    oak_pal = ((24, 66, 54), (38, 106, 62), (72, 158, 72), (128, 208, 86), (182, 238, 118))
-    oak_clusters = [
-        (14, 62, 20, 14, -1), (36, 60, 17, 13, -1), (4, 44, 18, 16, -1),
-        (20, 44, 20, 15, 0), (42, 46, 16, 13, 0), (10, 24, 20, 15, 0), (34, 28, 17, 14, 0),
-        (16, 14, 16, 12, 1), (34, 18, 13, 10, 1), (48, 38, 11, 9, 1), (24, 34, 13, 10, 1),
-    ]
-    paint_foliage_clusters(canopy_buf, canopy_mask, oak_clusters, oak_pal, seed=77)
-
-    sakura_clusters = [
-        (172, 34, 16, 13, -1), (156, 22, 15, 11, 0), (174, 16, 18, 14, 0),
-        (144, 10, 12, 9, 1), (166, 6, 15, 10, 1), (176, 46, 12, 10, 1),
-    ]
-    paint_foliage_clusters(canopy_buf, canopy_mask, sakura_clusters, blossom_pal, seed=88)
-
-    CANOPY_SPANS = []
-    for y in range(H):
-        x = 0
-        row_off = y * W
-        while x < W:
-            if canopy_mask[row_off + x]:
-                x0 = x
-                while x < W and canopy_mask[row_off + x]:
-                    x += 1
-                b0 = (row_off + x0) << 2
-                b1 = (row_off + x) << 2
-                CANOPY_SPANS.append((b0, b1, bytes(canopy_buf[b0:b1])))
-            else:
-                x += 1
-
-build_background()
-
-# ---------- Pre-baked White Zinnia Petals & Center ----------
-def bake_petal(angle, length=33.0, width_scale=1.0, layer=0):
-    ca, sa = math.cos(angle), math.sin(angle)
-    pixels = []
-    rad = int(length + 10)
-    for dy in range(-rad, rad + 1):
-        for dx in range(-rad, rad + 1):
-            u = dx * ca + dy * sa
-            if u < 6.0 or u > length + 1.5: continue
-            v = -dx * sa + dy * ca
-            t = (u - 6.0) / (length - 6.0)
-            if t < 0.0 or t > 1.0: continue
-
-            peak_hw = 6.2 * width_scale
-            if t < 0.72:
-                hw = 2.1 + (peak_hw - 2.1) * ((t / 0.72) ** 0.62)
-            else:
-                cap = (t - 0.72) / 0.28
-                hw = peak_hw * math.sqrt(max(0.0, 1.0 - cap * cap))
-
-            av = abs(v)
-            if t > 0.86 and av < 2.0:
-                notch = 0.095 * (1.0 - av / 2.0)
-                if t > 1.0 - notch: continue
-
-            if av > hw: continue
-
-            edge_dist = hw - av
-            tip_dist = (1.0 - t) * (length - 6.0)
-            is_border = edge_dist < 1.05 or tip_dist < 1.05
-
-            if is_border:
-                col = (176, 194, 198) if layer == 1 else (152, 174, 180)
-            elif t < 0.17:
-                col = (232, 244, 214) if layer == 1 else (216, 230, 202)
-            else:
-                if layer == 0:
-                    col = (240, 246, 244) if v < 1.8 else (222, 232, 232)
-                else:
-                    if av < 0.65 and 0.20 < t < 0.80:
-                        col = (236, 243, 242)
-                    elif v > hw * 0.45:
-                        col = (232, 240, 240)
-                    else:
-                        col = (255, 255, 255)
-            pixels.append((dx, dy, col[0], col[1], col[2]))
-    return pixels
-
-def bake_zinnia_center():
-    pixels = []
-    floret_angles = [i * (math.tau / 16.0) + 0.12 for i in range(16)]
-    floret_pts = [(math.cos(a) * 9.0, math.sin(a) * 9.0) for a in floret_angles]
-    rng = random.Random(99)
-
-    for dy in range(-13, 14):
-        for dx in range(-13, 14):
-            r = math.hypot(dx, dy)
-            ang = math.atan2(dy, dx)
-            bumpy_lim = 11.4 + 0.65 * math.sin(ang * 14.0)
-            if r > bumpy_lim: continue
-
-            if r > bumpy_lim - 1.1:
-                col = (132, 54, 10)
-            elif r > 6.8:
-                near_floret = False
-                very_near = False
-                for fx, fy in floret_pts:
-                    d2 = (dx - fx) ** 2 + (dy - fy) ** 2
-                    if d2 < 1.3:
-                        very_near = True
-                        break
-                    elif d2 < 3.6:
-                        near_floret = True
-                if very_near:
-                    col = (255, 246, 146)
-                elif near_floret:
-                    col = (255, 212, 44)
-                else:
-                    col = (182, 78, 10) if ((dx + dy) & 1) else (232, 124, 14)
-            else:
-                light = (-dx * 0.6 - dy * 0.6) / 7.0
-                stipple = ((dx * 3 + dy * 5) & 3) == 0
-                if stipple and r > 1.8:
-                    col = (146, 60, 8)
-                elif light > 0.35:
-                    col = (255, 178, 32)
-                elif light > -0.25:
-                    col = (232, 122, 14)
-                else:
-                    col = (186, 82, 10)
-            pixels.append((dx, dy, col[0], col[1], col[2]))
-
-    for fx, fy in floret_pts:
-        if rng.random() < 0.7:
-            pixels.append((int(round(fx)), int(round(fy)), 255, 250, 176))
-    return pixels
-
-CENTER_PIXELS = bake_zinnia_center()
-FALL_SPRITES = [bake_petal(i * (math.tau / 24.0), length=29.0, width_scale=0.92, layer=1) for i in range(24)]
-
-# ---------- High-Fidelity Pixel-Art Eevee Sprite Sheet ----------
-EEVEE_PAL = {
-    "O": (62, 34, 22),     # Dark warm outline
-    "D": (92, 52, 32),     # Dark inner ear
-    "S": (152, 88, 44),    # Shaded brown fur
-    "B": (196, 126, 66),   # Chestnut Eevee brown
-    "L": (230, 168, 102),  # Sunlit highlight brown
-    "C": (255, 246, 218),  # Fluffy cream ruff & tail tip
-    "c": (230, 206, 166),  # Shaded cream
-    "K": (28, 20, 24),     # Expressive dark eye
-    "W": (255, 255, 255),  # Eye highlight sparkle
-}
-
-EEVEE_SPRITES = [
-    # Frame 0: Extended playful gallop
-    compile_sprite([
-        ".........OO...OO..",
-        "........OBO..OBO..",
-        "..OO....ODO..ODO..",
-        ".OCCO...OBO.OBO...",
-        "OCcCCO..OLLLLOO...",
-        "OCcCCBO.OLBBWKBO..",
-        ".OBcBBO.OLBBKKBBO.",
-        "..OBBBOOOBBBBBBOO.",
-        "..OSBBBOOCCCCCcO..",
-        "...OBBBBOCCcCCcO..",
-        "...OSBBBBcCCcSO...",
-        "..OBO.OSSSSO.OBO..",
-        ".OBO..........OBO.",
-        "..O............O..",
-    ], EEVEE_PAL),
-    # Frame 1: Mid-air joyful bounce
-    compile_sprite([
-        ".OO......OO...OO..",
-        "OCCO....OBO..OBO..",
-        "OCcCO...ODO..ODO..",
-        "OCcCBO..OBO.OBO...",
-        ".OBcBBO.OLLLLOO...",
-        "..OBBBO.OLBBWKBO..",
-        "..OSBBBOOBBBKKBBO.",
-        "...OBBBOOBBBBBBOO.",
-        "...OBBBBOCCCCCcO..",
-        "...OSBBBOCCcCCcO..",
-        "....OSSBBcCCcSO...",
-        "....OBO.OSSO.OBO..",
-        ".....O........O...",
-        "..................",
-    ], EEVEE_PAL),
-    # Frame 2: Gathered stride
-    compile_sprite([
-        "..................",
-        ".........OO...OO..",
-        "...OO...OBO..OBO..",
-        "..OCCO..ODO..ODO..",
-        ".OCcCCO.OBO.OBO...",
-        ".OCcCCBOOLLLLOO...",
-        "..OBcBBBOLBBWKBO..",
-        "...OBBBBOLBBKKBBO.",
-        "...OSBBBOOBBBBBOO.",
-        "...OBBBBOCCCCCcO..",
-        "...OSBBBBCCcCCcO..",
-        "....OSSSScCCcSO...",
-        ".....OBO...OBO....",
-        "......O.....O.....",
-    ], EEVEE_PAL),
-    # Frame 3: Cute standing idle
-    compile_sprite([
-        ".........OO...OO..",
-        "........OBO..OBO..",
-        "..OO....ODO..ODO..",
-        ".OCCO...OBO.OBO...",
-        "OCcCCO..OLLLLOO...",
-        "OCcCCBO.OLBBWKBO..",
-        ".OBcBBO.OLBBKKBBO.",
-        "..OBBBOOOBBBBBBOO.",
-        "..OSBBBOOCCCCCcO..",
-        "...OBBBBOCCcCCcO..",
-        "...OSBBBBcCCcSO...",
-        "...OBOOSSSSOOBO...",
-        "...OBO......OBO...",
-        "....O........O....",
-    ], EEVEE_PAL),
-]
-
-# ---------- Layered Cumulus Clouds, Chimney Smoke & Floating Petals ----------
-rng_env = random.Random(42)
-
-CLOUDS = [
-    {"x": 42.0, "y": 24, "speed": 1.8, "puffs": [(0, -2, 13, 6), (-11, 1, 9, 5), (12, 1, 10, 5), (-4, 3, 12, 4), (6, 3, 11, 4)]},
-    {"x": 122.0, "y": 42, "speed": 1.3, "puffs": [(0, -2, 15, 7), (-13, 1, 10, 5), (13, 2, 9, 5), (0, 3, 16, 4)]},
-    {"x": 168.0, "y": 17, "speed": 2.2, "puffs": [(0, -1, 10, 5), (-8, 1, 7, 4), (9, 1, 7, 4)]},
-    {"x": 84.0, "y": 58, "speed": 0.9, "puffs": [(0, 0, 11, 4), (-9, 1, 7, 3), (9, 1, 8, 3)]},
-]
-
-GRASS = [
-    (
-        rng_env.randint(1, W - 2),
-        rng_env.randint(204, 239),
-        rng_env.randint(5, 11),
-        rng_env.choice([(96, 212, 86), (64, 178, 68), (134, 228, 98), (46, 142, 58)]),
-        rng_env.uniform(0, math.tau),
-    )
-    for _ in range(56)
-]
-
-class ChimneySmoke:
-    def __init__(self):
-        self.puffs = []
-        self.cd = 0.0
-
-    def update(self, dt):
-        self.cd -= dt
-        if self.cd <= 0:
-            self.cd = random.uniform(0.55, 0.95)
-            self.puffs.append({
-                "x": 145.0 + random.uniform(-1.0, 1.0),
-                "y": 65.0,
-                "vx": random.uniform(2.5, 4.8),
-                "vy": -random.uniform(5.0, 7.5),
-                "age": 0.0,
-                "max_age": random.uniform(2.8, 4.2),
-                "phase": random.uniform(0, math.tau),
-            })
-        alive = []
-        for p in self.puffs:
-            p["age"] += dt
-            if p["age"] < p["max_age"]:
-                p["x"] += (p["vx"] + math.sin(p["age"] * 2.2 + p["phase"]) * 1.8) * dt
-                p["y"] += p["vy"] * dt
-                alive.append(p)
-        self.puffs = alive
-
-    def draw(self):
-        for p in self.puffs:
-            t = p["age"] / p["max_age"]
-            alpha = (1.0 - t) * 0.55
-            rad = 1 if t < 0.3 else (2 if t < 0.72 else 3)
-            ix, iy = int(round(p["x"])), int(round(p["y"]))
-            for dy in range(-rad, rad + 1):
-                for dx in range(-rad, rad + 1):
-                    if dx * dx + dy * dy <= rad * rad:
-                        c = (255, 250, 248) if dy < 0 else (228, 232, 245)
-                        pblend(buf, ix + dx, iy + dy, c[0], c[1], c[2], alpha)
-
-class AmbientParticle:
-    def __init__(self):
-        self.reset(random_x=True)
-
-    def reset(self, random_x=False):
-        self.kind = "petal" if random.random() < 0.45 else "mote"
-        self.x = random.uniform(0, W) if random_x else random.uniform(-10, W * 0.7)
-        self.y = random.uniform(14, 195) if random_x else random.uniform(6, 95)
-        self.vx = random.uniform(5.0, 12.0) if self.kind == "petal" else random.uniform(2.0, 5.5)
-        self.vy = random.uniform(5.0, 10.0) if self.kind == "petal" else random.uniform(-2.0, 2.5)
-        self.phase = random.uniform(0, math.tau)
-
-    def update(self, dt):
-        self.phase += dt * 3.0
-        self.x += (self.vx + math.sin(self.phase) * 3.5) * dt
-        self.y += (self.vy + math.cos(self.phase * 0.8) * 2.5) * dt
-        if self.x > W + 8 or self.y > 215 or self.y < 2:
-            self.reset(random_x=False)
-
-    def draw(self):
-        ix, iy = int(round(self.x)), int(round(self.y))
-        if self.kind == "petal":
-            pset(buf, ix, iy, 255, 196, 222)
-            pset(buf, ix + 1, iy, 255, 236, 246)
-        else:
-            glow = 0.45 + 0.35 * math.sin(self.phase * 1.6)
-            pblend(buf, ix, iy, 255, 250, 200, glow)
-
-# ---------- Animated Eevee ----------
-class Eevee:
-    def __init__(self):
-        self.x = 34.0
-        self.base_y = 152.0
-        self.y = self.base_y
-        self.dir = 1
-        self.speed = 24.0
-        self.anim_t = 0.0
-        self.state = "run"
-        self.state_timer = random.uniform(2.5, 5.0)
-        self.celebrate_hop = 0.0
-
-    def trigger_celebrate(self):
-        self.celebrate_hop = 2.6
-
-    def update(self, dt):
-        if self.celebrate_hop > 0:
-            self.celebrate_hop = max(0.0, self.celebrate_hop - dt)
-
-        self.state_timer -= dt
-        if self.state == "run":
-            self.anim_t += dt * 9.5
-            self.x += self.dir * self.speed * dt
-            self.base_y = 152.0 + math.sin(self.x * 0.032) * 5.0
-            hop = abs(math.sin(self.anim_t * 1.05)) * 3.2
-            self.y = self.base_y - hop
-
-            if self.x < 16:
-                self.x = 16
-                self.dir = 1
-            elif self.x > 134:
-                self.x = 134
-                self.dir = -1
-
-            if self.state_timer <= 0:
-                self.state = "idle"
-                self.state_timer = random.uniform(1.0, 2.2)
-        else:
-            self.anim_t += dt * 6.0
-            hop = abs(math.sin(self.anim_t * 1.8)) * (4.5 if self.celebrate_hop > 0 else 0.0)
-            self.y = self.base_y - hop
-            if self.state_timer <= 0:
-                self.state = "run"
-                self.state_timer = random.uniform(2.8, 5.2)
-                if random.random() < 0.45:
-                    self.dir *= -1
-
-    def draw(self):
-        ix = int(round(self.x))
-        shadow_y = int(round(self.base_y))
-        draw_shadow_oval(ix, shadow_y, 7, 2, 0.28)
-
-        if self.state == "idle" and self.celebrate_hop <= 0:
-            sprite = EEVEE_SPRITES[3]
-        else:
-            seq = (0, 1, 2, 1)
-            sprite = EEVEE_SPRITES[seq[int(self.anim_t) % 4]]
-        draw_compiled_sprite(sprite, self.x, self.y, flip_x=(self.dir < 0))
-
-# ---------- Dragonflies, Butterflies, Ladybugs ----------
-class Dragonfly:
-    def __init__(self, idx):
-        self.col, self.dark = [
-            ((54, 228, 242), (24, 138, 174)),
-            ((96, 176, 255), (42, 96, 192)),
-            ((78, 238, 176), (28, 144, 102)),
-        ][idx % 3]
-        self.x = random.uniform(22, W - 22)
-        self.y = random.uniform(38, 136)
-        self.tx = self.x
-        self.ty = self.y
-        self.facing = 1
-        self.state = "hover"
-        self.timer = random.uniform(0.3, 1.2)
-        self.phase = random.uniform(0, math.tau)
-        self.pick_target()
-
-    def pick_target(self):
-        self.tx = random.uniform(18, W - 18)
-        self.ty = random.uniform(34, 148)
-        self.facing = 1 if self.tx >= self.x else -1
-
-    def update(self, dt):
-        self.phase += dt * 42.0
-        if self.state == "hover":
-            self.timer -= dt
-            self.y += math.sin(self.phase * 0.25) * 3.2 * dt
-            if self.timer <= 0:
-                self.state = "dart"
-                self.pick_target()
-        else:
-            dx = self.tx - self.x
-            dy = self.ty - self.y
-            dist = math.hypot(dx, dy)
-            if dist < 4.0:
-                self.state = "hover"
-                self.timer = random.uniform(0.7, 1.8)
-            else:
-                speed = 72.0
-                self.x += (dx / dist) * speed * dt
-                self.y += (dy / dist) * speed * dt
-
-    def draw(self):
-        ix, iy = int(round(self.x)), int(round(self.y))
-        f = self.facing
-        r, g, b = self.col
-        dr, dg, db = self.dark
-        wing_up = int(self.phase) & 1
-
-        wing_pts = [(-1, -2), (-2, -3), (-3, -3), (-1, -1), (0, -2), (1, -3)] if wing_up else [(-1, -1), (-3, -2), (-4, -1), (0, -1), (1, -2)]
-        for wx, wy in wing_pts:
-            pblend(buf, ix + wx * f, iy + wy, 240, 252, 255, 0.72)
-            pblend(buf, ix + wx * f, iy - wy // 2, 214, 246, 255, 0.4)
-
-        for k in range(1, 8):
-            c = (dr, dg, db) if (k & 1) else (r, g, b)
-            pset(buf, ix - k * f, iy + (1 if k >= 5 else 0), c[0], c[1], c[2])
-
-        pset(buf, ix, iy, r, g, b)
-        pset(buf, ix + f, iy, r, g, b)
-        pset(buf, ix + f, iy - 1, 255, 255, 255)
-        pset(buf, ix + 2 * f, iy, 28, 38, 52)
-
-
-class Butterfly:
-    def __init__(self, idx):
-        self.main, self.hi, self.trim = [
-            ((255, 148, 76), (255, 218, 138), (58, 32, 28)),
-            ((255, 228, 92), (255, 250, 186), (146, 108, 34)),
-            ((118, 206, 255), (206, 244, 255), (38, 76, 138)),
-            ((255, 152, 210), (255, 224, 244), (132, 52, 98)),
-        ][idx % 4]
-        self.x = random.uniform(12, W - 12)
-        self.y = random.uniform(46, 174)
-        self.vx = random.choice([-1, 1]) * random.uniform(13.0, 22.0)
-        self.base_y = self.y
-        self.amp = random.uniform(7.0, 14.0)
-        self.freq = random.uniform(1.8, 3.0)
-        self.phase = random.uniform(0, math.tau)
-        self.flap = random.uniform(0, math.tau)
-
-    def update(self, dt):
-        self.phase += dt * self.freq
-        self.flap += dt * 15.0
-        self.x += self.vx * dt
-        self.y = self.base_y + math.sin(self.phase) * self.amp
-        if self.x < -12:
-            self.x = W + 10
-            self.base_y = random.uniform(46, 174)
-        elif self.x > W + 12:
-            self.x = -10
-            self.base_y = random.uniform(46, 174)
-
-    def draw(self):
-        ix, iy = int(round(self.x)), int(round(self.y))
-        f = 1 if self.vx >= 0 else -1
-        mr, mg, mb = self.main
-        hr, hg, hb = self.hi
-        tr, tg, tb = self.trim
-        stage = int((math.sin(self.flap) + 1.0) * 1.49)
-
-        pset(buf, ix, iy - 1, tr, tg, tb)
-        pset(buf, ix, iy, tr, tg, tb)
-        pset(buf, ix, iy + 1, tr, tg, tb)
-
-        if stage == 2:
-            for sx in (-1, 1):
-                pset(buf, ix + sx, iy - 2, mr, mg, mb)
-                pset(buf, ix + 2 * sx, iy - 2, tr, tg, tb)
-                pset(buf, ix + sx, iy - 1, hr, hg, hb)
-                pset(buf, ix + 2 * sx, iy - 1, mr, mg, mb)
-                pset(buf, ix + 3 * sx, iy - 1, tr, tg, tb)
-                pset(buf, ix + sx, iy, mr, mg, mb)
-                pset(buf, ix + 2 * sx, iy, mr, mg, mb)
-                pset(buf, ix + sx, iy + 1, mr, mg, mb)
-                pset(buf, ix + 2 * sx, iy + 1, tr, tg, tb)
-        elif stage == 1:
-            for sx in (-1, 1):
-                pset(buf, ix + sx, iy - 2, mr, mg, mb)
-                pset(buf, ix + sx, iy - 1, hr, hg, hb)
-                pset(buf, ix + 2 * sx, iy - 1, tr, tg, tb)
-                pset(buf, ix + sx, iy, mr, mg, mb)
-                pset(buf, ix + sx, iy + 1, tr, tg, tb)
-        else:
-            pset(buf, ix - f, iy - 2, mr, mg, mb)
-            pset(buf, ix - f, iy - 3, tr, tg, tb)
-            pset(buf, ix - f, iy - 1, hr, hg, hb)
-            pset(buf, ix - 2 * f, iy - 2, mr, mg, mb)
-
-
-class Ladybug:
-    def __init__(self, mode):
-        self.mode = mode
-        self.t = random.uniform(0, math.tau)
-        self.dir = 1
-        self.x = random.uniform(36, W - 36)
-        self.y = 212.0
-        self.flying = (mode == "flyer")
-        self.timer = random.uniform(2.0, 4.5)
-        self.vx = 18.0
-        self.vy = -6.0
-
-    def update(self, dt, sway_x, sway_y):
-        self.t += dt
-        if self.mode == "leaf":
-            u = 0.5 + 0.38 * math.sin(self.t * 0.55)
-            self.dir = 1 if math.cos(self.t * 0.55) >= 0 else -1
-            stem_x = STEM_BOTTOM[0] + sway_x * 0.45
-            stem_y = 176 + sway_y * 0.45
-            self.x = stem_x + 3 + u * 21
-            self.y = stem_y - 3 - math.sin(u * math.pi) * 6 - u * 4
-        elif self.mode == "ground":
-            self.x += self.dir * 8.5 * dt
-            self.y = 212 + math.sin(self.x * 0.08) * 3
-            if self.x < 34:
-                self.dir = 1
-            elif self.x > W - 34:
-                self.dir = -1
-        else:
-            self.timer -= dt
-            if self.flying:
-                self.x += self.vx * dt
-                self.y += math.sin(self.t * 3.8) * 24.0 * dt + self.vy * dt
-                if self.x < 16: self.vx = abs(self.vx)
-                elif self.x > W - 16: self.vx = -abs(self.vx)
-                if self.y < 64: self.vy = abs(self.vy) + 4
-                elif self.y > 186: self.vy = -abs(self.vy) - 4
-                self.dir = 1 if self.vx >= 0 else -1
-                if self.timer <= 0:
-                    self.flying = False
-                    self.timer = random.uniform(1.4, 2.8)
-            else:
-                if self.timer <= 0:
-                    self.flying = True
-                    self.timer = random.uniform(2.8, 5.0)
-                    self.vx = random.choice([-1, 1]) * random.uniform(18, 28)
-                    self.vy = random.uniform(-10, 10)
-
-    def draw(self):
-        ix, iy = int(round(self.x)), int(round(self.y))
-        f = self.dir
-
-        if self.flying:
-            wing_alt = int(self.t * 32) & 1
-            wy = -2 if wing_alt else -1
-            pblend(buf, ix - f, iy + wy, 240, 248, 255, 0.7)
-            pblend(buf, ix - 2 * f, iy + wy - 1, 240, 248, 255, 0.6)
-            pblend(buf, ix, iy + wy - 1, 240, 248, 255, 0.65)
-
-        for dy in (-1, 0, 1):
-            for dx in (-2, -1, 0, 1):
-                if dy == -1 and dx in (-2, 1): continue
-                if dy == 1 and dx == -2: continue
-                pset(buf, ix + dx * f, iy + dy, 232, 42, 52)
-
-        pset(buf, ix - f, iy - 1, 255, 192, 196)
-        pset(buf, ix, iy, 28, 24, 30)
-        pset(buf, ix - 2 * f, iy, 28, 24, 30)
-        pset(buf, ix - f, iy + 1, 28, 24, 30)
-
-        pset(buf, ix + 2 * f, iy, 26, 24, 32)
-        pset(buf, ix + 2 * f, iy + 1, 26, 24, 32)
-
-# ---------- Main Game Engine ----------
-class Game:
-    def __init__(self):
-        self.time = 0.0
-        self.smoke = ChimneySmoke()
-        self.ambient = [AmbientParticle() for _ in range(18)]
-        self.dragonflies = [Dragonfly(i) for i in range(3)]
-        self.butterflies = [Butterfly(i) for i in range(4)]
-        self.ladybugs = [Ladybug("leaf"), Ladybug("ground"), Ladybug("flyer")]
-        self.eevee = Eevee()
-        self.reset(play_sound=False)
-
-    def reset(self, play_sound=True):
-        if play_sound:
-            window.playSFX("reset")
-
-        # Guaranteed odd petal count (11, 13, 15, or 17) so final pluck is always "LOVES ME"
-        n_petals = 2 * random.choice([5, 6, 7, 8]) + 1
-
-        self.petals = []
-        base_rot = random.uniform(0, math.tau / n_petals)
-        for i in range(n_petals):
-            ang = base_rot + i * (math.tau / n_petals) + random.uniform(-0.04, 0.04)
-            layer = i & 1
-            length = 33.5 if layer == 1 else 31.0
-            self.petals.append({
-                "state": "attached",
-                "angle": ang,
-                "layer": layer,
-                "pixels": bake_petal(ang, length=length, width_scale=1.0, layer=layer),
-                "x": 0.0, "y": 0.0,
-                "vx": 0.0, "vy": 0.0,
-                "rot": ang, "vrot": 0.0,
-                "sway": random.uniform(0, math.tau),
-                "alpha": 1.0,
-            })
-
-        self.plucks = 0
-        self.text = ""
-        self.text_loves = True
-        self.text_age = 999
-        self.done = False
-        self.done_timer = 0.0
-        self.recoil_x = 0.0
-        self.recoil_y = 0.0
-        self.bits = []
-        self.hearts = []
-        self.heart_cd = 0.0
-
-    def flower_center(self):
-        sway_x = 2.8 * math.sin(self.time * 1.45)
-        sway_y = 0.7 * math.cos(self.time * 2.9)
-        return (
-            CX_BASE + sway_x + self.recoil_x,
-            CY_BASE + sway_y + self.recoil_y,
-            sway_x,
-            sway_y,
-        )
-
-    def pluck(self, click_x=None, click_y=None):
-        attached = [p for p in self.petals if p["state"] == "attached"]
-        if not attached:
-            if self.done and self.done_timer > 0.4:
-                self.reset(play_sound=True)
-            return
-
-        cx, cy, _, _ = self.flower_center()
-        if click_x is not None and click_y is not None:
-            def dist_to_petal(p):
-                px = cx + math.cos(p["angle"]) * 24.0
-                py = cy + math.sin(p["angle"]) * 24.0
-                return (px - click_x) ** 2 + (py - click_y) ** 2
-            chosen = min(attached, key=dist_to_petal)
-        else:
-            chosen = random.choice(attached)
-
-        chosen["state"] = "falling"
-        chosen["x"] = cx
-        chosen["y"] = cy
-        chosen["vx"] = math.cos(chosen["angle"]) * random.uniform(22.0, 38.0)
-        chosen["vy"] = math.sin(chosen["angle"]) * random.uniform(10.0, 22.0) - 18.0
-        chosen["rot"] = chosen["angle"]
-        chosen["vrot"] = random.choice([-1, 1]) * random.uniform(2.0, 4.2)
-
-        self.recoil_x -= math.cos(chosen["angle"]) * 3.4
-        self.recoil_y -= math.sin(chosen["angle"]) * 2.2
-
-        bx = cx + math.cos(chosen["angle"]) * 12.0
-        by = cy + math.sin(chosen["angle"]) * 12.0
-        for _ in range(7):
-            a = chosen["angle"] + random.uniform(-0.9, 0.9)
-            sp = random.uniform(14.0, 42.0)
-            self.bits.append({
-                "x": bx, "y": by,
-                "vx": math.cos(a) * sp,
-                "vy": math.sin(a) * sp - 12.0,
-                "life": random.uniform(0.35, 0.7),
-                "col": random.choice([(255, 255, 255), (255, 236, 108), (255, 248, 200)]),
-            })
-
-        self.plucks += 1
-        self.text_loves = (self.plucks % 2 == 1)
-        self.text = "LOVES ME" if self.text_loves else "LOVES ME NOT"
-        self.text_age = 0
-
-        if len(attached) == 1:
-            self.done = True
-            self.done_timer = 0.0
-            self.eevee.trigger_celebrate()
-            window.playSFX("finale")
-        else:
-            window.playSFX("pluck")
-            if self.text_loves:
-                window.playSFX("loves_me")
-            else:
-                window.playSFX("loves_me_not")
-
-    def update(self, dt):
-        self.time += dt
-        self.text_age += 1
-
-        self.recoil_x *= max(0.0, 1.0 - dt * 9.0)
-        self.recoil_y *= max(0.0, 1.0 - dt * 9.0)
-
-        for cl in CLOUDS:
-            cl["x"] += cl["speed"] * dt
-            if cl["x"] > W + 32:
-                cl["x"] = -32.0
-
-        self.smoke.update(dt)
-        for ap in self.ambient:
-            ap.update(dt)
-
-        for p in self.petals:
-            if p["state"] == "falling":
-                p["sway"] += dt * 4.2
-                p["vx"] = p["vx"] * (1.0 - dt * 1.4) + math.sin(p["sway"]) * 22.0 * dt
-                p["vy"] = min(44.0, p["vy"] + 34.0 * dt)
-                p["x"] += p["vx"] * dt
-                p["y"] += p["vy"] * dt
-                p["rot"] += p["vrot"] * dt
-                if p["y"] > H + 36:
-                    p["state"] = "gone"
-
-        alive_bits = []
-        for b in self.bits:
-            b["life"] -= dt
-            if b["life"] > 0:
-                b["vy"] += 68.0 * dt
-                b["x"] += b["vx"] * dt
-                b["y"] += b["vy"] * dt
-                alive_bits.append(b)
-        self.bits = alive_bits
-
-        cx, cy, sway_x, sway_y = self.flower_center()
-        if self.done:
-            self.done_timer += dt
-            self.heart_cd -= dt
-            if self.heart_cd <= 0:
-                self.heart_cd = 0.16
-                self.hearts.append({
-                    "x": cx + random.uniform(-16, 16),
-                    "y": cy - 10 + random.uniform(-4, 4),
-                    "vy": -random.uniform(18.0, 30.0),
-                    "sway": random.uniform(0, math.tau),
-                    "life": random.uniform(1.6, 2.5),
-                    "col": random.choice([(255, 102, 158), (255, 152, 198), (255, 88, 124), (255, 222, 104)]),
-                })
-
-        alive_hearts = []
-        for h in self.hearts:
-            h["life"] -= dt
-            if h["life"] > 0:
-                h["sway"] += dt * 3.5
-                h["x"] += math.sin(h["sway"]) * 12.0 * dt
-                h["y"] += h["vy"] * dt
-                alive_hearts.append(h)
-        self.hearts = alive_hearts
-
-        self.eevee.update(dt)
-
-        for d in self.dragonflies: d.update(dt)
-        for bf in self.butterflies: bf.update(dt)
-        for lb in self.ladybugs: lb.update(dt, sway_x, sway_y)
-
-    def draw_clouds(self):
-        for cl in CLOUDS:
-            cx = int(round(cl["x"]))
-            cy = cl["y"]
-            for ox, oy, rx, ry in cl["puffs"]:
-                for dy in range(-ry + 2, ry + 2):
-                    for dx in range(-rx, rx + 1):
-                        if (dx * dx) / (rx * rx + 0.1) + ((dy - 1) * (dy - 1)) / (ry * ry + 0.1) <= 1.0:
-                            pset(buf, cx + ox + dx, cy + oy + dy, 168, 220, 250)
-            for ox, oy, rx, ry in cl["puffs"]:
-                for dy in range(-ry + 1, ry + 1):
-                    for dx in range(-rx, rx + 1):
-                        if (dx * dx) / (rx * rx + 0.1) + (dy * dy) / (ry * ry + 0.1) <= 1.0:
-                            c = (224, 246, 255) if dy < ry - 2 else (196, 234, 252)
-                            pset(buf, cx + ox + dx, cy + oy + dy, c[0], c[1], c[2])
-            for ox, oy, rx, ry in cl["puffs"]:
-                for dy in range(-ry, ry - 1):
-                    for dx in range(-rx + 1, rx):
-                        if (dx * dx) / (max(1, rx - 1) ** 2 + 0.1) + ((dy + 1) * (dy + 1)) / (max(1, ry - 1) ** 2 + 0.1) <= 1.0:
-                            pset(buf, cx + ox + dx, cy + oy + dy, 255, 254, 250)
-
-    def draw_lance_leaf(self, x0, y0, side, length, rise):
-        steps = int(length * 2)
-        for s in range(steps + 1):
-            t = s / steps
-            lx = x0 + side * (t * length)
-            ly = y0 - math.sin(t * math.pi) * 6.0 - t * rise
-            hw = max(0.0, math.sin(t * math.pi) * 4.4 * (1.0 - 0.25 * t))
-            ix, iy = int(round(lx)), int(round(ly))
-            ihw = int(math.ceil(hw))
-            for dy in range(-ihw, ihw + 1):
-                if abs(dy) == ihw:
-                    col = (24, 88, 42)
-                elif dy == 0 and 0.12 < t < 0.85:
-                    col = (132, 222, 102)
-                elif dy < 0:
-                    col = (84, 190, 78)
-                else:
-                    col = (48, 146, 58)
-                pset(buf, ix, iy + dy, col[0], col[1], col[2])
-
-    def draw_stem_and_leaves(self, cx, cy, sway_x, sway_y):
-        bx, by = STEM_BOTTOM
-        steps = 46
-        for i in range(steps + 1):
-            t = i / steps
-            mx = bx + sway_x * 0.35
-            my = (by + cy) * 0.5
-            x = (1 - t) ** 2 * bx + 2 * (1 - t) * t * mx + t ** 2 * cx
-            y = (1 - t) ** 2 * by + 2 * (1 - t) * t * my + t ** 2 * cy
-            ix, iy = int(round(x)), int(round(y))
-            pset(buf, ix - 2, iy, 24, 88, 40)
-            pset(buf, ix - 1, iy, 102, 206, 86)
-            pset(buf, ix, iy, 58, 162, 62)
-            pset(buf, ix + 1, iy, 36, 120, 48)
-
-        s1x = bx + sway_x * 0.45
-        s1y = 176 + sway_y * 0.45
-        self.draw_lance_leaf(s1x - 1, s1y, -1, 25, 8)
-        self.draw_lance_leaf(s1x + 1, s1y - 2, 1, 26, 9)
-
-        s2x = bx + sway_x * 0.2
-        s2y = 198 + sway_y * 0.2
-        self.draw_lance_leaf(s2x - 1, s2y, -1, 20, 4)
-        self.draw_lance_leaf(s2x + 1, s2y + 1, 1, 19, 3)
-
-    def draw_heart(self, x, y, col):
-        shape = [
-            ".#.#.",
-            "#####",
-            "#####",
-            ".###.",
-            "..#..",
-        ]
-        ix, iy = int(round(x)) - 2, int(round(y)) - 2
-        r, g, b = col
-        for ry, row in enumerate(shape):
-            for rx, ch in enumerate(row):
-                if ch == "#":
-                    if rx == 1 and ry == 1:
-                        pset(buf, ix + rx, iy + ry, 255, 234, 242)
-                    else:
-                        pset(buf, ix + rx, iy + ry, r, g, b)
-
-    def draw_grass(self):
-        for gx, gy, length, col, phase in GRASS:
-            lean = math.sin(self.time * 2.0 + phase) * 2.2
-            draw_line_thick(buf, gx, gy, gx + lean, gy - length, col, 1)
-
-    def render(self):
-        # 1. Pre-baked Cottagecore Background
-        buf[:] = BG_BUF
-
-        # 2. Drifting Cumulus Clouds & Chimney Smoke
-        self.draw_clouds()
-        self.smoke.draw()
-
-        # 3. Parallax Tree Canopy Overlay
-        for b0, b1, span in CANOPY_SPANS:
-            buf[b0:b1] = span
-
-        # 4. Eevee Running Across the Meadow
-        self.eevee.draw()
-
-        # 5. Drifting Sakura Petals & Sunlit Pollen Motes
-        for ap in self.ambient:
-            ap.draw()
-
-        # 6. Hero White Zinnia
-        cx, cy, sway_x, sway_y = self.flower_center()
-        self.draw_stem_and_leaves(cx, cy, sway_x, sway_y)
-
-        for p in self.petals:
-            if p["state"] == "falling":
-                frame_idx = int((p["rot"] % math.tau) / math.tau * 24) % 24
-                ox, oy = int(round(p["x"])), int(round(p["y"]))
-                for dx, dy, r, g, b in FALL_SPRITES[frame_idx]:
-                    pset(buf, ox + dx, oy + dy, r, g, b)
-
-        icx, icy = int(round(cx)), int(round(cy))
-        for layer_pass in (0, 1):
-            for p in self.petals:
-                if p["state"] == "attached" and p["layer"] == layer_pass:
-                    for dx, dy, r, g, b in p["pixels"]:
-                        pset(buf, icx + dx, icy + dy, r, g, b)
-
-        for dx, dy, r, g, b in CENTER_PIXELS:
-            pset(buf, icx + dx, icy + dy, r, g, b)
-
-        for b in self.bits:
-            c = b["col"]
-            pset(buf, int(round(b["x"])), int(round(b["y"])), c[0], c[1], c[2])
-
-        # 7. Foreground Grass & Meadow Critters
-        self.draw_grass()
-        for lb in self.ladybugs: lb.draw()
-        for bf in self.butterflies: bf.draw()
-        for d in self.dragonflies: d.draw()
-
-        for h in self.hearts:
-            self.draw_heart(h["x"], h["y"], h["col"])
-
-        # 8. Pixel UI Text
-        if self.text:
-            if self.text_age < 4:
-                main_c, hi_c = (255, 255, 255), (255, 255, 255)
-            elif self.done and (int(self.done_timer * 3.5) & 1):
-                main_c, hi_c = (255, 248, 174), (255, 255, 240)
-            elif self.text_loves:
-                main_c, hi_c = (64, 236, 86), (168, 255, 174)
-            else:
-                main_c, hi_c = (114, 158, 248), (176, 206, 255)
-            draw_text(self.text, 12, main_c, hi_c, scale=2)
-
-        if self.done and self.done_timer > 1.2:
-            if (int(self.done_timer * 2.2) & 1) == 0:
-                draw_text("TAP!", 224, (255, 254, 212), (255, 255, 255), scale=1)
-
-game = Game()
-
-def tick(dt):
-    game.update(min(dt, 0.05))
-    game.render()
-
-def on_click(x, y):
-    game.pluck(x, y)
-
-def on_space():
-    game.pluck()
-
-def on_reset():
-    game.reset(play_sound=True)
-    </script>
-
-    <!-- Pyodide Loader -->
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-    <script>
-        async function boot() {
             const canvas = document.getElementById("screen");
-            const ctx = canvas.getContext("2d");
-            const imgData = ctx.createImageData(180, 240);
-            const loading = document.getElementById("loading");
+            const ctx = canvas.getContext("2d", { alpha: false });
+            const imgData = ctx.createImageData(W, H);
+            const buf = imgData.data;
+            const BG_BUF = new Uint8ClampedArray(W * H * 4);
+            let CANOPY_SPANS = [];
 
-            const pyodide = await loadPyodide();
-            const pyCode = document.getElementById("python-code").textContent;
-            await pyodide.runPythonAsync(pyCode);
+            const BAYER = [
+                [0, 8, 2, 10],
+                [12, 4, 14, 6],
+                [3, 11, 1, 9],
+                [15, 7, 13, 5],
+            ];
 
-            const pyTick = pyodide.globals.get("tick");
-            const pyClick = pyodide.globals.get("on_click");
-            const pySpace = pyodide.globals.get("on_space");
-            const pyReset = pyodide.globals.get("on_reset");
-            const pyBuf = pyodide.globals.get("buf");
+            // Deterministic PRNG (Mulberry32) for consistent meadow/foliage baking
+            function makeRng(seed) {
+                let s = seed >>> 0;
+                const next = () => {
+                    s = (s + 0x6D2B79F5) >>> 0;
+                    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+                return {
+                    random: next,
+                    uniform: (a, b) => a + next() * (b - a),
+                    randint: (a, b) => a + Math.floor(next() * (b - a + 1)),
+                    choice: (arr) => arr[Math.floor(next() * arr.length)],
+                };
+            }
+
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+            function lerpCol(a, b, t) {
+                if (t <= 0) return a;
+                if (t >= 1) return b;
+                return [
+                    (a[0] + (b[0] - a[0]) * t) | 0,
+                    (a[1] + (b[1] - a[1]) * t) | 0,
+                    (a[2] + (b[2] - a[2]) * t) | 0,
+                ];
+            }
+
+            function pset(target, x, y, r, g, b) {
+                if (x >= 0 && x < W && y >= 0 && y < H) {
+                    const i = (y * W + x) << 2;
+                    target[i] = r;
+                    target[i + 1] = g;
+                    target[i + 2] = b;
+                    target[i + 3] = 255;
+                }
+            }
+
+            function pblend(target, x, y, r, g, b, alpha) {
+                if (x >= 0 && x < W && y >= 0 && y < H) {
+                    const i = (y * W + x) << 2;
+                    const inv = 1 - alpha;
+                    target[i] = (target[i] * inv + r * alpha) | 0;
+                    target[i + 1] = (target[i + 1] * inv + g * alpha) | 0;
+                    target[i + 2] = (target[i + 2] * inv + b * alpha) | 0;
+                    target[i + 3] = 255;
+                }
+            }
+
+            function drawLineThick(target, x0, y0, x1, y1, col, thickness = 1) {
+                const steps = Math.max(1, Math.floor(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+                const [r, g, b] = col;
+                const half = thickness >> 1;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const x = Math.round(x0 + (x1 - x0) * t);
+                    const y = Math.round(y0 + (y1 - y0) * t);
+                    if (thickness === 1) {
+                        pset(target, x, y, r, g, b);
+                    } else {
+                        for (let dx = -half; dx <= half; dx++) {
+                            pset(target, x + dx, y, r, g, b);
+                        }
+                    }
+                }
+            }
+
+            function drawEllipseFilled(target, cx, cy, rx, ry, col) {
+                const [r, g, b] = col;
+                const rx2 = rx * rx + 0.01;
+                const ry2 = ry * ry + 0.01;
+                for (let dy = -ry; dy <= ry; dy++) {
+                    for (let dx = -rx; dx <= rx; dx++) {
+                        if ((dx * dx) / rx2 + (dy * dy) / ry2 <= 1) {
+                            pset(target, cx + dx, cy + dy, r, g, b);
+                        }
+                    }
+                }
+            }
+
+            function drawShadowOval(cx, cy, rx, ry, alpha = 0.28) {
+                const rx2 = rx * rx + 0.01;
+                const ry2 = ry * ry + 0.01;
+                for (let dy = -ry; dy <= ry; dy++) {
+                    for (let dx = -rx; dx <= rx; dx++) {
+                        if ((dx * dx) / rx2 + (dy * dy) / ry2 <= 1) {
+                            pblend(buf, cx + dx, cy + dy, 24, 62, 42, alpha);
+                        }
+                    }
+                }
+            }
+
+            // ---------- 5x7 Pixel Font ----------
+            const FONT = {
+                A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+                B: ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+                C: [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+                D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+                E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+                F: ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+                G: [".####", "#....", "#....", "#..##", "#...#", "#...#", ".####"],
+                H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+                I: [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+                K: ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+                L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+                M: ["#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "#...#"],
+                N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+                O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+                P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+                R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+                S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+                T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+                U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+                V: ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+                W: ["#...#", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#"],
+                Y: ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+                "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+                " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+            };
+
+            function drawText(text, y, mainCol, hiCol, outlineCol = [24, 38, 42], scale = 2) {
+                const charW = 6 * scale;
+                const totalW = text.length * charW - scale;
+                const x0 = Math.floor((W - totalW) / 2);
+                const [or, og, ob] = outlineCol;
+                const [mr, mg, mb] = mainCol;
+                const [hr, hg, hb] = hiCol;
+
+                for (let idx = 0; idx < text.length; idx++) {
+                    const glyph = FONT[text[idx]] || FONT[" "];
+                    const gx = x0 + idx * charW;
+                    for (let rowI = 0; rowI < 7; rowI++) {
+                        const row = glyph[rowI];
+                        for (let colI = 0; colI < 5; colI++) {
+                            if (row[colI] === "#") {
+                                const px = gx + colI * scale;
+                                const py = y + rowI * scale;
+                                for (let sy = 0; sy < scale; sy++) {
+                                    for (let sx = 0; sx < scale; sx++) {
+                                        const bx = px + sx;
+                                        const by = py + sy;
+                                        pset(buf, bx - 1, by, or, og, ob);
+                                        pset(buf, bx + 1, by, or, og, ob);
+                                        pset(buf, bx, by - 1, or, og, ob);
+                                        pset(buf, bx, by + 1, or, og, ob);
+                                        pset(buf, bx + 1, by + 2, or, og, ob);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for (let idx = 0; idx < text.length; idx++) {
+                    const glyph = FONT[text[idx]] || FONT[" "];
+                    const gx = x0 + idx * charW;
+                    for (let rowI = 0; rowI < 7; rowI++) {
+                        const row = glyph[rowI];
+                        const r = rowI <= 1 ? hr : mr;
+                        const g = rowI <= 1 ? hg : mg;
+                        const b = rowI <= 1 ? hb : mb;
+                        for (let colI = 0; colI < 5; colI++) {
+                            if (row[colI] === "#") {
+                                const px = gx + colI * scale;
+                                const py = y + rowI * scale;
+                                for (let sy = 0; sy < scale; sy++) {
+                                    for (let sx = 0; sx < scale; sx++) {
+                                        pset(buf, px + sx, py + sy, r, g, b);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- Sprite Compiler ----------
+            function compileSprite(rows, palette) {
+                const h = rows.length;
+                let w = 0;
+                for (const r of rows) if (r.length > w) w = r.length;
+                const cx = w >> 1;
+                const normal = [];
+                const flipped = [];
+                for (let y = 0; y < h; y++) {
+                    const row = rows[y];
+                    const dy = y - h + 1;
+                    for (let x = 0; x < row.length; x++) {
+                        const col = palette[row[x]];
+                        if (col) {
+                            normal.push(x - cx, dy, col[0], col[1], col[2]);
+                            flipped.push((w - 1 - x) - cx, dy, col[0], col[1], col[2]);
+                        }
+                    }
+                }
+                return [new Int16Array(normal), new Int16Array(flipped)];
+            }
+
+            function drawCompiledSprite(spritePair, x, y, flipX = false) {
+                const ix = Math.round(x);
+                const iy = Math.round(y);
+                const data = flipX ? spritePair[1] : spritePair[0];
+                for (let k = 0; k < data.length; k += 5) {
+                    const px = ix + data[k];
+                    const py = iy + data[k + 1];
+                    if (px >= 0 && px < W && py >= 0 && py < H) {
+                        const i = (py * W + px) << 2;
+                        buf[i] = data[k + 2];
+                        buf[i + 1] = data[k + 3];
+                        buf[i + 2] = data[k + 4];
+                        buf[i + 3] = 255;
+                    }
+                }
+            }
+
+            // ---------- Foliage Cluster Painter ----------
+            function paintFoliageClusters(target, mask, clusters, pal, seed = 7) {
+                const rng = makeRng(seed);
+                const [cOut, cDeep, cMid, cLt, cHi] = pal;
+                const hasBlob = new Uint8Array(W * H);
+                const shades = new Float32Array(W * H);
+                const blobIndices = [];
+
+                for (const [cx, cy, rx, ry, tier] of clusters) {
+                    for (let dy = -ry - 1; dy <= ry + 1; dy++) {
+                        for (let dx = -rx - 1; dx <= rx + 1; dx++) {
+                            const px = cx + dx;
+                            const py = cy + dy;
+                            if (px < 0 || px >= W || py < 0 || py >= H) continue;
+                            const nx = dx / (rx + 0.2);
+                            const ny = dy / (ry + 0.2);
+                            const wobble = 0.14 * Math.sin(px * 0.7 + py * 0.5);
+                            if (nx * nx + ny * ny <= 1.0 + wobble) {
+                                const shade = (-ny * 0.65 - nx * 0.35) + tier * 0.35;
+                                const idx = py * W + px;
+                                if (!hasBlob[idx]) {
+                                    hasBlob[idx] = 1;
+                                    shades[idx] = shade;
+                                    blobIndices.push(idx);
+                                } else if (shade > shades[idx]) {
+                                    shades[idx] = shade;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Crisp outline pass
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                for (let i = 0; i < blobIndices.length; i++) {
+                    const idx = blobIndices[i];
+                    const px = idx % W;
+                    const py = (idx / W) | 0;
+                    for (let d = 0; d < 4; d++) {
+                        const nx = px + dirs[d][0];
+                        const ny = py + dirs[d][1];
+                        if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
+                            const nIdx = ny * W + nx;
+                            if (!hasBlob[nIdx]) {
+                                pset(target, nx, ny, cOut[0], cOut[1], cOut[2]);
+                                if (mask) mask[nIdx] = 1;
+                            }
+                        }
+                    }
+                }
+
+                // Shaded foliage fill
+                for (let i = 0; i < blobIndices.length; i++) {
+                    const idx = blobIndices[i];
+                    const px = idx % W;
+                    const py = (idx / W) | 0;
+                    const d = (BAYER[py & 3][px & 3] / 16.0 - 0.5) * 0.24;
+                    const val = shades[idx] + d;
+                    let col;
+                    if (val > 0.62) col = cHi;
+                    else if (val > 0.22) col = cLt;
+                    else if (val > -0.22) col = cMid;
+                    else col = cDeep;
+                    pset(target, px, py, col[0], col[1], col[2]);
+                    if (mask) mask[idx] = 1;
+                }
+
+                // Tiny sunlit leaf sparkles
+                for (const [cx, cy, rx, ry, tier] of clusters) {
+                    if (tier >= 0) {
+                        const count = Math.max(2, Math.floor(rx / 3));
+                        for (let k = 0; k < count; k++) {
+                            const lx = cx + rng.randint(-rx + 2, rx - 2);
+                            const ly = cy + rng.randint(-ry + 1, 0);
+                            if (lx >= 0 && lx < W && ly >= 0 && ly < H && hasBlob[ly * W + lx]) {
+                                pset(target, lx, ly, cHi[0], cHi[1], cHi[2]);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- Background Construction (Cottagecore Meadow) ----------
+            function buildBackground() {
+                const rng = makeRng(2026);
+
+                // 1. Vibrant-Pastel Sky Gradient
+                const skyTop = [76, 174, 245];
+                const skyMid = [132, 212, 254];
+                const skyLow = [196, 238, 252];
+                const skyHor = [255, 240, 214];
+                const bands = 14;
+
+                for (let y = 0; y < 122; y++) {
+                    const t = Math.min(1, y / 112);
+                    const v = t * bands;
+                    const i = v | 0;
+                    const frac = v - i;
+                    for (let x = 0; x < W; x++) {
+                        const k = Math.min(bands, i + (frac > BAYER[y & 3][x & 3] / 16 ? 1 : 0));
+                        const kt = k / bands;
+                        let col;
+                        if (kt < 0.40) col = lerpCol(skyTop, skyMid, kt / 0.40);
+                        else if (kt < 0.76) col = lerpCol(skyMid, skyLow, (kt - 0.40) / 0.36);
+                        else col = lerpCol(skyLow, skyHor, (kt - 0.76) / 0.24);
+                        pset(BG_BUF, x, y, col[0], col[1], col[2]);
+                    }
+                }
+
+                // 2. Soft Diagonal Pastel Sunbeams
+                const beamCenters = [32, 56, 78, 102, 128];
+                const beamWidths = [9, 13, 8, 11, 7];
+                for (let y = 0; y < 112; y++) {
+                    const fade = Math.max(0, 1 - Math.pow(y / 116, 1.3));
+                    for (let x = 0; x < W; x++) {
+                        const sx = x - y * 0.34;
+                        for (let b = 0; b < beamCenters.length; b++) {
+                            const dist = Math.abs(sx - beamCenters[b]);
+                            if (dist < beamWidths[b]) {
+                                const a = (1 - dist / beamWidths[b]) * 0.19 * fade;
+                                if (a > 0.02) pblend(BG_BUF, x, y, 255, 252, 224, a);
+                            }
+                        }
+                    }
+                }
+
+                // 3. Distant Misty Pastel Hills & Forest Treeline
+                for (let x = 0; x < W; x++) {
+                    const yFar = Math.floor(85 + 5 * Math.sin(x * 0.028 + 0.6) + 2.5 * Math.cos(x * 0.075));
+                    for (let y = yFar; y < 114; y++) {
+                        const depth = Math.min(1, (y - yFar) / 28);
+                        const c = lerpCol([148, 208, 206], [104, 174, 174], depth);
+                        pset(BG_BUF, x, y, c[0], c[1], c[2]);
+                    }
+                }
+
+                for (let x = 0; x < W; x++) {
+                    const scallop = Math.abs(Math.sin(x * 0.16)) * 4.5 + Math.sin(x * 0.055) * 3.5;
+                    const yTree = Math.floor(96 - scallop);
+                    for (let y = yTree; y < 116; y++) {
+                        const dy = y - yTree;
+                        let c;
+                        if (dy < 2) c = [118, 186, 138];
+                        else if (dy < 6) c = BAYER[y & 3][x & 3] < 10 ? [74, 148, 114] : [58, 128, 102];
+                        else c = [52, 116, 94];
+                        pset(BG_BUF, x, y, c[0], c[1], c[2]);
+                    }
+                }
+
+                // 4. Sunlit Rolling Cottagecore Meadow
+                for (let x = 0; x < W; x++) {
+                    const hy = Math.floor(108 + 4.5 * Math.sin(x * 0.026 - 0.5) + 2.0 * Math.cos(x * 0.06));
+                    const span = H - hy;
+                    for (let y = hy; y < H; y++) {
+                        const gy = (y - hy) / span;
+                        const gladeD = Math.hypot((x - 86) * 0.85, (y - 166) * 1.1);
+                        const sunlit = Math.max(0, 1 - gladeD / 74);
+                        const dith = (BAYER[y & 3][x & 3] / 16 - 0.5) * 0.14;
+                        const t = Math.max(0, Math.min(1, gy + dith - sunlit * 0.38));
+
+                        let col;
+                        if (t < 0.24) col = [158, 226, 98];
+                        else if (t < 0.52) col = [116, 204, 84];
+                        else if (t < 0.78) col = [76, 168, 76];
+                        else col = [48, 128, 68];
+                        pset(BG_BUF, x, y, col[0], col[1], col[2]);
+                    }
+                }
+
+                // Soft cool shadow under left oak tree
+                for (let y = 108; y < 136; y++) {
+                    for (let x = 0; x < 58; x++) {
+                        const d = Math.hypot((x - 22) * 0.8, (y - 122) * 1.8);
+                        if (d < 26) pblend(BG_BUF, x, y, 30, 88, 66, 0.34 * (1 - d / 26));
+                    }
+                }
+
+                // Subtle meadow grass tufts
+                for (let k = 0; k < 115; k++) {
+                    const tx = rng.randint(6, W - 7);
+                    const ty = rng.randint(114, 232);
+                    const hi = ty < 178 ? [176, 238, 118] : [106, 194, 86];
+                    const sh = ty < 178 ? [62, 146, 68] : [38, 108, 58];
+                    pset(BG_BUF, tx, ty, sh[0], sh[1], sh[2]);
+                    pset(BG_BUF, tx + 1, ty, sh[0], sh[1], sh[2]);
+                    pset(BG_BUF, tx - 1, ty - 1, hi[0], hi[1], hi[2]);
+                    pset(BG_BUF, tx + 2, ty - 1, hi[0], hi[1], hi[2]);
+                }
+
+                // 5. Winding Cottagecore Sandy Path
+                const pathPts = [
+                    [135, 113, 6], [130, 118, 8], [120, 125, 10], [105, 133, 13],
+                    [88, 143, 16], [72, 155, 20], [60, 170, 24], [56, 186, 28],
+                    [64, 204, 32], [78, 222, 36], [90, 240, 42],
+                ];
+                for (let idx = 0; idx < pathPts.length - 1; idx++) {
+                    const [x0, y0, w0] = pathPts[idx];
+                    const [x1, y1, w1] = pathPts[idx + 1];
+                    const steps = Math.max(1, Math.abs(y1 - y0));
+                    for (let s = 0; s <= steps; s++) {
+                        const t = s / steps;
+                        const px = Math.round(x0 + (x1 - x0) * t);
+                        const py = Math.round(y0 + (y1 - y0) * t);
+                        const pw = Math.round(w0 + (w1 - w0) * t);
+                        const half = pw >> 1;
+                        for (let dx = -half; dx <= half; dx++) {
+                            const rx = px + dx;
+                            if (rx >= 0 && rx < W && py >= 0 && py < H) {
+                                const edgeN = Math.abs(dx) / Math.max(1, half);
+                                const wob = 0.14 * Math.sin(py * 0.45 + dx * 0.3);
+                                if (edgeN + wob > 1.02) continue;
+                                const stip = (rx * 5 + py * 3) & 7;
+                                let col;
+                                if (edgeN > 0.80) col = stip > 2 ? [188, 154, 108] : [138, 184, 86];
+                                else if (edgeN > 0.52) col = stip !== 0 ? [228, 198, 142] : [206, 172, 118];
+                                else col = stip > 1 ? [248, 228, 178] : [234, 208, 154];
+                                pset(BG_BUF, rx, py, col[0], col[1], col[2]);
+                            }
+                        }
+                    }
+                }
+
+                const stones = [[133, 116, 2, 1], [126, 121, 3, 1], [116, 127, 3, 1], [103, 134, 3, 2], [87, 144, 4, 2]];
+                for (const [sx, sy, srx, sry] of stones) {
+                    drawEllipseFilled(BG_BUF, sx, sy + 1, srx, sry, [152, 138, 124]);
+                    drawEllipseFilled(BG_BUF, sx, sy, srx, sry, [226, 222, 212]);
+                    pset(BG_BUF, sx - 1, sy, 250, 248, 240);
+                }
+
+                // 6. Cozy Distant Cottagecore House
+                for (let x = 119; x < 169; x++) {
+                    for (let y = 113; y < 117; y++) {
+                        pblend(BG_BUF, x, y, 28, 78, 52, 0.38);
+                    }
+                }
+
+                // Cobblestone Chimney
+                for (let cy = 67; cy < 84; cy++) {
+                    for (let cx = 142; cx < 149; cx++) {
+                        let col;
+                        if (cx === 142 || cx === 148) col = [74, 86, 108];
+                        else if (cy === 67) col = [212, 224, 236];
+                        else {
+                            const brick = (cx + (cy >> 1) * 3) % 4;
+                            if (brick === 0) col = [128, 152, 174];
+                            else if (brick === 1) col = [178, 202, 218];
+                            else if (brick === 2) col = [154, 178, 198];
+                            else col = [104, 126, 150];
+                        }
+                        pset(BG_BUF, cx, cy, col[0], col[1], col[2]);
+                    }
+                }
+                for (let cx = 141; cx < 150; cx++) {
+                    pset(BG_BUF, cx, 66, 74, 86, 108);
+                    pset(BG_BUF, cx, 67, 198, 214, 228);
+                    pset(BG_BUF, cx, 68, 96, 112, 134);
+                }
+
+                // Cottage Main Walls
+                for (let wy = 96; wy < 114; wy++) {
+                    for (let wx = 122; wx < 164; wx++) {
+                        let col;
+                        if (wx === 122 || wx === 141 || wx === 163) col = [94, 54, 42];
+                        else if (wy === 113) col = [118, 122, 132];
+                        else if (wy <= 98) col = [178, 142, 124];
+                        else if (wx < 141) col = (wy & 1) === 0 ? [224, 186, 164] : [206, 162, 144];
+                        else col = (wx + wy) % 7 !== 0 ? [248, 232, 204] : [236, 216, 184];
+                        pset(BG_BUF, wx, wy, col[0], col[1], col[2]);
+                    }
+                }
+
+                // Front Gable Triangle
+                for (let gy = 79; gy < 97; gy++) {
+                    const span = Math.floor((gy - 79) * 0.72);
+                    for (let gx = 152 - span; gx <= 152 + span; gx++) {
+                        if (gx >= 141 && gx <= 164) {
+                            let col;
+                            if (gx === 152 || gy === 95) col = [106, 62, 46];
+                            else if (gy < 84) col = [222, 202, 174];
+                            else col = [250, 236, 210];
+                            pset(BG_BUF, gx, gy, col[0], col[1], col[2]);
+                        }
+                    }
+                }
+
+                // Sloped Terracotta Shingled Roof
+                for (let ry = 78; ry < 98; ry++) {
+                    const t = (ry - 78) / 19;
+                    const leftX = Math.floor(134 - t * 16);
+                    const rightX = Math.floor(152 - t * 12);
+                    for (let rx = leftX; rx <= rightX; rx++) {
+                        let col;
+                        if (rx === leftX || rx === rightX || ry === 78 || ry === 97) {
+                            col = [88, 38, 40];
+                        } else {
+                            const rowMod = (ry - 78) % 3;
+                            const tileMod = (rx + Math.floor(ry / 3) * 2) % 4;
+                            if (rowMod === 0) col = tileMod !== 0 ? [240, 146, 112] : [216, 114, 88];
+                            else if (rowMod === 1) col = tileMod !== 0 ? [212, 102, 78] : [188, 84, 66];
+                            else col = [164, 68, 56];
+                        }
+                        pset(BG_BUF, rx, ry, col[0], col[1], col[2]);
+                    }
+                }
+
+                // Gable Roof Bargeboards
+                for (let step = 0; step < 20; step++) {
+                    const gy = 78 + step;
+                    const lx = Math.floor(152 - step * 0.65);
+                    const rx = Math.floor(153 + step * 0.72);
+                    for (let dx = -1; dx <= 1; dx++) {
+                        pset(BG_BUF, lx + dx, gy, 92, 42, 40);
+                        pset(BG_BUF, rx + dx, gy, 92, 42, 40);
+                    }
+                    pset(BG_BUF, lx, gy - 1, 232, 134, 100);
+                    pset(BG_BUF, rx, gy - 1, 198, 92, 72);
+                }
+
+                // Arched Wooden Front Door
+                for (let dy = 103; dy < 114; dy++) {
+                    for (let dx = 130; dx < 137; dx++) {
+                        if (dy === 103 && (dx === 130 || dx === 136)) continue;
+                        let col;
+                        if (dx === 130 || dx === 136 || dy === 103) col = [72, 38, 30];
+                        else col = (dx & 1) === 0 ? [138, 82, 54] : [116, 66, 44];
+                        pset(BG_BUF, dx, dy, col[0], col[1], col[2]);
+                    }
+                }
+                pset(BG_BUF, 134, 109, 252, 224, 128);
+
+                // Upstairs Gable Window & Flowerbox
+                for (let wy = 86; wy < 92; wy++) {
+                    for (let wx = 149; wx < 156; wx++) {
+                        let col;
+                        if (wx === 149 || wx === 155 || wy === 86 || wy === 91) col = [94, 54, 42];
+                        else if (wx === 152 || wy === 89) col = [146, 96, 70];
+                        else col = wy === 87 ? [255, 240, 168] : [152, 206, 246];
+                        pset(BG_BUF, wx, wy, col[0], col[1], col[2]);
+                    }
+                }
+                for (let wx = 149; wx < 156; wx++) {
+                    pset(BG_BUF, wx, 92, 128, 76, 48);
+                    if (wx & 1) {
+                        pset(BG_BUF, wx, 91, 118, 202, 82);
+                        pset(BG_BUF, wx, 90, 255, 148, 188);
+                    }
+                }
+
+                // Downstairs Mullioned Glowing Window & Shutters
+                for (let wy = 101; wy < 109; wy++) {
+                    for (let wx = 148; wx < 157; wx++) {
+                        let col;
+                        if (wx === 148 || wx === 156 || wy === 101 || wy === 108) col = [88, 50, 38];
+                        else if (wx === 152 || wy === 104) col = [128, 80, 56];
+                        else col = wy < 105 ? [255, 232, 142] : [246, 198, 98];
+                        pset(BG_BUF, wx, wy, col[0], col[1], col[2]);
+                    }
+                }
+                for (let wy = 101; wy < 108; wy++) {
+                    pset(BG_BUF, 147, wy, 138, 178, 124);
+                    pset(BG_BUF, 157, wy, 138, 178, 124);
+                }
+
+                // Climbing Ivy & Cottage Roses
+                const cottageVines = [
+                    [162, 100, 5, 4, 0], [165, 106, 6, 5, 0], [158, 111, 6, 4, 1],
+                    [144, 112, 5, 3, 1], [123, 112, 5, 4, 0], [144, 96, 4, 3, 1],
+                    [158, 94, 4, 3, 1],
+                ];
+                const ivyPal = [[28, 76, 54], [48, 124, 66], [86, 178, 76], [138, 218, 92], [186, 242, 124]];
+                paintFoliageClusters(BG_BUF, null, cottageVines, ivyPal, 31);
+                for (const [rx, ry] of [[163, 103], [160, 110], [124, 111], [145, 96], [158, 94], [144, 112]]) {
+                    pset(BG_BUF, rx, ry, 255, 146, 188);
+                    pset(BG_BUF, rx + 1, ry, 255, 212, 228);
+                }
+
+                // 7. Rustic Wooden Fence on Right Hillside
+                const fenceXs = [122, 134, 146, 158, 170];
+                const fenceYBase = 148;
+                for (const ryOff of [-11, -5]) {
+                    for (let fx = 120; fx < 178; fx++) {
+                        const fy = fenceYBase + ryOff + Math.trunc(Math.sin(fx * 0.04) * 1.2);
+                        pset(BG_BUF, fx, fy - 1, 78, 44, 34);
+                        pset(BG_BUF, fx, fy, 198, 138, 92);
+                        pset(BG_BUF, fx, fy + 1, 148, 94, 60);
+                        pset(BG_BUF, fx, fy + 2, 78, 44, 34);
+                    }
+                }
+                for (const fx of fenceXs) {
+                    const wave = Math.trunc(Math.sin(fx * 0.04) * 1.2);
+                    const fy0 = fenceYBase - 15 + wave;
+                    const fy1 = fenceYBase + 1 + wave;
+                    for (let py = fy0; py < fy1; py++) {
+                        pset(BG_BUF, fx - 2, py, 78, 44, 34);
+                        pset(BG_BUF, fx - 1, py, 214, 156, 108);
+                        pset(BG_BUF, fx, py, 168, 108, 68);
+                        pset(BG_BUF, fx + 1, py, 124, 74, 48);
+                        pset(BG_BUF, fx + 2, py, 78, 44, 34);
+                    }
+                    for (let dx = -1; dx <= 1; dx++) {
+                        pset(BG_BUF, fx + dx, fy0 - 1, 78, 44, 34);
+                        pset(BG_BUF, fx + dx, fy0, 232, 182, 134);
+                    }
+                    pset(BG_BUF, fx - 2, fy1, 56, 142, 62);
+                    pset(BG_BUF, fx + 2, fy1, 88, 186, 78);
+                    pset(BG_BUF, fx + 3, fy1 - 1, 255, 252, 230);
+                }
+
+                // 8. Hero Left Oak Tree Trunk
+                for (let ty = 68; ty < 124; ty++) {
+                    const spread = Math.max(0, (ty - 108) >> 1);
+                    const lx = 14 - spread;
+                    const rx = 24 + spread;
+                    for (let tx = lx; tx <= rx; tx++) {
+                        let col;
+                        if (tx === lx || tx === rx) col = [52, 34, 36];
+                        else if (tx < lx + 3) col = [132, 86, 62];
+                        else if (tx < rx - 3) col = (tx + ty) % 5 !== 0 ? [98, 62, 48] : [78, 48, 42];
+                        else col = [68, 44, 42];
+                        pset(BG_BUF, tx, ty, col[0], col[1], col[2]);
+                    }
+                }
+                drawLineThick(BG_BUF, 18, 76, 36, 62, [74, 46, 42], 3);
+                drawLineThick(BG_BUF, 16, 74, 4, 58, [88, 56, 46], 3);
+
+                // 9. Lush Meadow Wildflowers
+                const flowerTypes = [
+                    [[248, 92, 108], [255, 198, 128]],
+                    [[255, 224, 88], [255, 252, 196]],
+                    [[255, 255, 252], [255, 212, 82]],
+                    [[204, 152, 255], [242, 216, 255]],
+                    [[255, 146, 196], [255, 226, 240]],
+                ];
+                for (let k = 0; k < 95; k++) {
+                    const fx = rng.randint(6, W - 7);
+                    const fy = rng.randint(120, 232);
+                    if (fx > 78 && fx < 98 && fy > 192) continue;
+                    if (Math.abs(fx - (88 - (fy - 143) * 0.28)) < 12 && fy > 140 && fy < 210) continue;
+                    const [petalC, coreC] = rng.choice(flowerTypes);
+                    pset(BG_BUF, fx, fy + 1, 56, 142, 62);
+                    pset(BG_BUF, fx, fy + 2, 42, 114, 54);
+                    pset(BG_BUF, fx, fy, coreC[0], coreC[1], coreC[2]);
+                    pset(BG_BUF, fx - 1, fy, petalC[0], petalC[1], petalC[2]);
+                    pset(BG_BUF, fx + 1, fy, petalC[0], petalC[1], petalC[2]);
+                    pset(BG_BUF, fx, fy - 1, petalC[0], petalC[1], petalC[2]);
+                    if (rng.random() < 0.45) pset(BG_BUF, fx, fy + 1, petalC[0], petalC[1], petalC[2]);
+                }
+
+                // 10. Foreground Framing Pastel Pink Blossom Bushes
+                const blossomPal = [[88, 34, 62], [146, 56, 98], [218, 96, 146], [248, 154, 196], [255, 218, 236]];
+                const bushLeafPal = [[24, 64, 52], [38, 102, 64], [66, 154, 76], [118, 202, 92], [168, 232, 122]];
+
+                paintFoliageClusters(BG_BUF, null, [
+                    [10, 226, 24, 18, -1], [32, 234, 18, 14, -1], [6, 204, 18, 14, 0],
+                ], bushLeafPal, 55);
+                paintFoliageClusters(BG_BUF, null, [
+                    [8, 214, 14, 11, 0], [24, 224, 13, 10, 1], [10, 234, 14, 10, 0],
+                    [36, 234, 10, 8, 1], [2, 196, 11, 9, 1],
+                ], blossomPal, 56);
+
+                paintFoliageClusters(BG_BUF, null, [
+                    [170, 226, 22, 18, -1], [150, 235, 16, 12, -1], [176, 208, 14, 12, 0],
+                ], bushLeafPal, 61);
+                paintFoliageClusters(BG_BUF, null, [
+                    [170, 218, 13, 10, 1], [154, 228, 12, 9, 1], [174, 234, 12, 9, 0],
+                    [142, 236, 9, 7, 1],
+                ], blossomPal, 62);
+
+                // 11. Parallax Canopy Overlay (Upper-Left Oak + Upper-Right Sakura Branch)
+                const canopyBuf = new Uint8ClampedArray(W * H * 4);
+                const canopyMask = new Uint8Array(W * H);
+
+                const oakPal = [[24, 66, 54], [38, 106, 62], [72, 158, 72], [128, 208, 86], [182, 238, 118]];
+                paintFoliageClusters(canopyBuf, canopyMask, [
+                    [14, 62, 20, 14, -1], [36, 60, 17, 13, -1], [4, 44, 18, 16, -1],
+                    [20, 44, 20, 15, 0], [42, 46, 16, 13, 0], [10, 24, 20, 15, 0], [34, 28, 17, 14, 0],
+                    [16, 14, 16, 12, 1], [34, 18, 13, 10, 1], [48, 38, 11, 9, 1], [24, 34, 13, 10, 1],
+                ], oakPal, 77);
+
+                paintFoliageClusters(canopyBuf, canopyMask, [
+                    [172, 34, 16, 13, -1], [156, 22, 15, 11, 0], [174, 16, 18, 14, 0],
+                    [144, 10, 12, 9, 1], [166, 6, 15, 10, 1], [176, 46, 12, 10, 1],
+                ], blossomPal, 88);
+
+                CANOPY_SPANS = [];
+                for (let y = 0; y < H; y++) {
+                    let x = 0;
+                    const rowOff = y * W;
+                    while (x < W) {
+                        if (canopyMask[rowOff + x]) {
+                            const x0 = x;
+                            while (x < W && canopyMask[rowOff + x]) x++;
+                            const b0 = (rowOff + x0) << 2;
+                            const b1 = (rowOff + x) << 2;
+                            CANOPY_SPANS.push({ b0, data: canopyBuf.slice(b0, b1) });
+                        } else {
+                            x++;
+                        }
+                    }
+                }
+            }
+
+            // ---------- Pre-baked White Zinnia Petals & Center ----------
+            function bakePetal(angle, length = 33.0, widthScale = 1.0, layer = 0) {
+                const ca = Math.cos(angle);
+                const sa = Math.sin(angle);
+                const pixels = [];
+                const rad = Math.floor(length + 10);
+                const peakHw = 6.2 * widthScale;
+
+                for (let dy = -rad; dy <= rad; dy++) {
+                    for (let dx = -rad; dx <= rad; dx++) {
+                        const u = dx * ca + dy * sa;
+                        if (u < 6.0 || u > length + 1.5) continue;
+                        const v = -dx * sa + dy * ca;
+                        const t = (u - 6.0) / (length - 6.0);
+                        if (t < 0 || t > 1) continue;
+
+                        let hw;
+                        if (t < 0.72) {
+                            hw = 2.1 + (peakHw - 2.1) * Math.pow(t / 0.72, 0.62);
+                        } else {
+                            const cap = (t - 0.72) / 0.28;
+                            hw = peakHw * Math.sqrt(Math.max(0, 1 - cap * cap));
+                        }
+
+                        const av = Math.abs(v);
+                        if (t > 0.86 && av < 2.0) {
+                            const notch = 0.095 * (1 - av / 2.0);
+                            if (t > 1 - notch) continue;
+                        }
+                        if (av > hw) continue;
+
+                        const edgeDist = hw - av;
+                        const tipDist = (1 - t) * (length - 6.0);
+                        const isBorder = edgeDist < 1.05 || tipDist < 1.05;
+
+                        let col;
+                        if (isBorder) {
+                            col = layer === 1 ? [176, 194, 198] : [152, 174, 180];
+                        } else if (t < 0.17) {
+                            col = layer === 1 ? [232, 244, 214] : [216, 230, 202];
+                        } else if (layer === 0) {
+                            col = v < 1.8 ? [240, 246, 244] : [222, 232, 232];
+                        } else {
+                            if (av < 0.65 && t > 0.20 && t < 0.80) col = [236, 243, 242];
+                            else if (v > hw * 0.45) col = [232, 240, 240];
+                            else col = [255, 255, 255];
+                        }
+                        pixels.push(dx, dy, col[0], col[1], col[2]);
+                    }
+                }
+                return new Int16Array(pixels);
+            }
+
+            function bakeZinniaCenter() {
+                const pixels = [];
+                const floretPts = [];
+                for (let i = 0; i < 16; i++) {
+                    const a = i * (TAU / 16) + 0.12;
+                    floretPts.push([Math.cos(a) * 9.0, Math.sin(a) * 9.0]);
+                }
+                const rng = makeRng(99);
+
+                for (let dy = -13; dy <= 13; dy++) {
+                    for (let dx = -13; dx <= 13; dx++) {
+                        const r = Math.hypot(dx, dy);
+                        const ang = Math.atan2(dy, dx);
+                        const bumpyLim = 11.4 + 0.65 * Math.sin(ang * 14.0);
+                        if (r > bumpyLim) continue;
+
+                        let col;
+                        if (r > bumpyLim - 1.1) {
+                            col = [132, 54, 10];
+                        } else if (r > 6.8) {
+                            let nearFloret = false;
+                            let veryNear = false;
+                            for (let f = 0; f < floretPts.length; f++) {
+                                const d2 = (dx - floretPts[f][0]) ** 2 + (dy - floretPts[f][1]) ** 2;
+                                if (d2 < 1.3) { veryNear = true; break; }
+                                if (d2 < 3.6) nearFloret = true;
+                            }
+                            if (veryNear) col = [255, 246, 146];
+                            else if (nearFloret) col = [255, 212, 44];
+                            else col = ((dx + dy) & 1) ? [182, 78, 10] : [232, 124, 14];
+                        } else {
+                            const light = (-dx * 0.6 - dy * 0.6) / 7.0;
+                            const stipple = ((dx * 3 + dy * 5) & 3) === 0;
+                            if (stipple && r > 1.8) col = [146, 60, 8];
+                            else if (light > 0.35) col = [255, 178, 32];
+                            else if (light > -0.25) col = [232, 122, 14];
+                            else col = [186, 82, 10];
+                        }
+                        pixels.push(dx, dy, col[0], col[1], col[2]);
+                    }
+                }
+
+                for (const [fx, fy] of floretPts) {
+                    if (rng.random() < 0.7) {
+                        pixels.push(Math.round(fx), Math.round(fy), 255, 250, 176);
+                    }
+                }
+                return new Int16Array(pixels);
+            }
+
+            function drawBakedPixels(data, ox, oy) {
+                for (let k = 0; k < data.length; k += 5) {
+                    const px = ox + data[k];
+                    const py = oy + data[k + 1];
+                    if (px >= 0 && px < W && py >= 0 && py < H) {
+                        const i = (py * W + px) << 2;
+                        buf[i] = data[k + 2];
+                        buf[i + 1] = data[k + 3];
+                        buf[i + 2] = data[k + 4];
+                        buf[i + 3] = 255;
+                    }
+                }
+            }
+
+            buildBackground();
+            const CENTER_PIXELS = bakeZinniaCenter();
+            const FALL_SPRITES = Array.from({ length: 24 }, (_, i) =>
+                bakePetal(i * (TAU / 24), 29.0, 0.92, 1)
+            );
+
+            // ---------- High-Fidelity Pixel-Art Eevee ----------
+            const EEVEE_PAL = {
+                O: [62, 34, 22],
+                D: [92, 52, 32],
+                S: [152, 88, 44],
+                B: [196, 126, 66],
+                L: [230, 168, 102],
+                C: [255, 246, 218],
+                c: [230, 206, 166],
+                K: [28, 20, 24],
+                W: [255, 255, 255],
+            };
+
+            const EEVEE_SPRITES = [
+                compileSprite([
+                    ".........OO...OO..",
+                    "........OBO..OBO..",
+                    "..OO....ODO..ODO..",
+                    ".OCCO...OBO.OBO...",
+                    "OCcCCO..OLLLLOO...",
+                    "OCcCCBO.OLBBWKBO..",
+                    ".OBcBBO.OLBBKKBBO.",
+                    "..OBBBOOOBBBBBBOO.",
+                    "..OSBBBOOCCCCCcO..",
+                    "...OBBBBOCCcCCcO..",
+                    "...OSBBBBcCCcSO...",
+                    "..OBO.OSSSSO.OBO..",
+                    ".OBO..........OBO.",
+                    "..O............O..",
+                ], EEVEE_PAL),
+                compileSprite([
+                    ".OO......OO...OO..",
+                    "OCCO....OBO..OBO..",
+                    "OCcCO...ODO..ODO..",
+                    "OCcCBO..OBO.OBO...",
+                    ".OBcBBO.OLLLLOO...",
+                    "..OBBBO.OLBBWKBO..",
+                    "..OSBBBOOBBBKKBBO.",
+                    "...OBBBOOBBBBBBOO.",
+                    "...OBBBBOCCCCCcO..",
+                    "...OSBBBOCCcCCcO..",
+                    "....OSSBBcCCcSO...",
+                    "....OBO.OSSO.OBO..",
+                    ".....O........O...",
+                    "..................",
+                ], EEVEE_PAL),
+                compileSprite([
+                    "..................",
+                    ".........OO...OO..",
+                    "...OO...OBO..OBO..",
+                    "..OCCO..ODO..ODO..",
+                    ".OCcCCO.OBO.OBO...",
+                    ".OCcCCBOOLLLLOO...",
+                    "..OBcBBBOLBBWKBO..",
+                    "...OBBBBOLBBKKBBO.",
+                    "...OSBBBOOBBBBBOO.",
+                    "...OBBBBOCCCCCcO..",
+                    "...OSBBBBCCcCCcO..",
+                    "....OSSSScCCcSO...",
+                    ".....OBO...OBO....",
+                    "......O.....O.....",
+                ], EEVEE_PAL),
+                compileSprite([
+                    ".........OO...OO..",
+                    "........OBO..OBO..",
+                    "..OO....ODO..ODO..",
+                    ".OCCO...OBO.OBO...",
+                    "OCcCCO..OLLLLOO...",
+                    "OCcCCBO.OLBBWKBO..",
+                    ".OBcBBO.OLBBKKBBO.",
+                    "..OBBBOOOBBBBBBOO.",
+                    "..OSBBBOOCCCCCcO..",
+                    "...OBBBBOCCcCCcO..",
+                    "...OSBBBBcCCcSO...",
+                    "...OBOOSSSSOOBO...",
+                    "...OBO......OBO...",
+                    "....O........O....",
+                ], EEVEE_PAL),
+            ];
+
+            // ---------- Clouds, Grass, Smoke & Ambient Petals ----------
+            const rngEnv = makeRng(42);
+
+            const CLOUDS = [
+                { x: 42, y: 24, speed: 1.8, puffs: [[0, -2, 13, 6], [-11, 1, 9, 5], [12, 1, 10, 5], [-4, 3, 12, 4], [6, 3, 11, 4]] },
+                { x: 122, y: 42, speed: 1.3, puffs: [[0, -2, 15, 7], [-13, 1, 10, 5], [13, 2, 9, 5], [0, 3, 16, 4]] },
+                { x: 168, y: 17, speed: 2.2, puffs: [[0, -1, 10, 5], [-8, 1, 7, 4], [9, 1, 7, 4]] },
+                { x: 84, y: 58, speed: 0.9, puffs: [[0, 0, 11, 4], [-9, 1, 7, 3], [9, 1, 8, 3]] },
+            ];
+
+            const GRASS = Array.from({ length: 56 }, () => [
+                rngEnv.randint(1, W - 2),
+                rngEnv.randint(204, 239),
+                rngEnv.randint(5, 11),
+                rngEnv.choice([[96, 212, 86], [64, 178, 68], [134, 228, 98], [46, 142, 58]]),
+                rngEnv.uniform(0, TAU),
+            ]);
+
+            class ChimneySmoke {
+                constructor() {
+                    this.puffs = [];
+                    this.cd = 0;
+                }
+                update(dt) {
+                    this.cd -= dt;
+                    if (this.cd <= 0) {
+                        this.cd = rand(0.55, 0.95);
+                        this.puffs.push({
+                            x: 145 + rand(-1, 1),
+                            y: 65,
+                            vx: rand(2.5, 4.8),
+                            vy: -rand(5.0, 7.5),
+                            age: 0,
+                            maxAge: rand(2.8, 4.2),
+                            phase: rand(0, TAU),
+                        });
+                    }
+                    const alive = [];
+                    for (const p of this.puffs) {
+                        p.age += dt;
+                        if (p.age < p.maxAge) {
+                            p.x += (p.vx + Math.sin(p.age * 2.2 + p.phase) * 1.8) * dt;
+                            p.y += p.vy * dt;
+                            alive.push(p);
+                        }
+                    }
+                    this.puffs = alive;
+                }
+                draw() {
+                    for (const p of this.puffs) {
+                        const t = p.age / p.maxAge;
+                        const alpha = (1 - t) * 0.55;
+                        const rad = t < 0.3 ? 1 : (t < 0.72 ? 2 : 3);
+                        const ix = Math.round(p.x);
+                        const iy = Math.round(p.y);
+                        for (let dy = -rad; dy <= rad; dy++) {
+                            for (let dx = -rad; dx <= rad; dx++) {
+                                if (dx * dx + dy * dy <= rad * rad) {
+                                    const c = dy < 0 ? [255, 250, 248] : [228, 232, 245];
+                                    pblend(buf, ix + dx, iy + dy, c[0], c[1], c[2], alpha);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            class AmbientParticle {
+                constructor() {
+                    this.reset(true);
+                }
+                reset(randomX = false) {
+                    this.kind = Math.random() < 0.45 ? "petal" : "mote";
+                    this.x = randomX ? rand(0, W) : rand(-10, W * 0.7);
+                    this.y = randomX ? rand(14, 195) : rand(6, 95);
+                    this.vx = this.kind === "petal" ? rand(5, 12) : rand(2, 5.5);
+                    this.vy = this.kind === "petal" ? rand(5, 10) : rand(-2, 2.5);
+                    this.phase = rand(0, TAU);
+                }
+                update(dt) {
+                    this.phase += dt * 3.0;
+                    this.x += (this.vx + Math.sin(this.phase) * 3.5) * dt;
+                    this.y += (this.vy + Math.cos(this.phase * 0.8) * 2.5) * dt;
+                    if (this.x > W + 8 || this.y > 215 || this.y < 2) this.reset(false);
+                }
+                draw() {
+                    const ix = Math.round(this.x);
+                    const iy = Math.round(this.y);
+                    if (this.kind === "petal") {
+                        pset(buf, ix, iy, 255, 196, 222);
+                        pset(buf, ix + 1, iy, 255, 236, 246);
+                    } else {
+                        const glow = 0.45 + 0.35 * Math.sin(this.phase * 1.6);
+                        pblend(buf, ix, iy, 255, 250, 200, glow);
+                    }
+                }
+            }
+
+            // ---------- Animated Eevee ----------
+            class Eevee {
+                constructor() {
+                    this.x = 34;
+                    this.baseY = 152;
+                    this.y = this.baseY;
+                    this.dir = 1;
+                    this.speed = 24;
+                    this.animT = 0;
+                    this.state = "run";
+                    this.stateTimer = rand(2.5, 5.0);
+                    this.celebrateHop = 0;
+                }
+                triggerCelebrate() {
+                    this.celebrateHop = 2.6;
+                }
+                update(dt) {
+                    if (this.celebrateHop > 0) this.celebrateHop = Math.max(0, this.celebrateHop - dt);
+                    this.stateTimer -= dt;
+                    if (this.state === "run") {
+                        this.animT += dt * 9.5;
+                        this.x += this.dir * this.speed * dt;
+                        this.baseY = 152 + Math.sin(this.x * 0.032) * 5.0;
+                        const hop = Math.abs(Math.sin(this.animT * 1.05)) * 3.2;
+                        this.y = this.baseY - hop;
+
+                        if (this.x < 16) { this.x = 16; this.dir = 1; }
+                        else if (this.x > 134) { this.x = 134; this.dir = -1; }
+
+                        if (this.stateTimer <= 0) {
+                            this.state = "idle";
+                            this.stateTimer = rand(1.0, 2.2);
+                        }
+                    } else {
+                        this.animT += dt * 6.0;
+                        const hop = this.celebrateHop > 0 ? Math.abs(Math.sin(this.animT * 1.8)) * 4.5 : 0;
+                        this.y = this.baseY - hop;
+                        if (this.stateTimer <= 0) {
+                            this.state = "run";
+                            this.stateTimer = rand(2.8, 5.2);
+                            if (Math.random() < 0.45) this.dir *= -1;
+                        }
+                    }
+                }
+                draw() {
+                    drawShadowOval(Math.round(this.x), Math.round(this.baseY), 7, 2, 0.28);
+                    let sprite;
+                    if (this.state === "idle" && this.celebrateHop <= 0) {
+                        sprite = EEVEE_SPRITES[3];
+                    } else {
+                        const seq = [0, 1, 2, 1];
+                        sprite = EEVEE_SPRITES[seq[Math.floor(this.animT) % 4]];
+                    }
+                    drawCompiledSprite(sprite, this.x, this.y, this.dir < 0);
+                }
+            }
+
+            // ---------- Dragonflies, Butterflies, Ladybugs ----------
+            class Dragonfly {
+                constructor(idx) {
+                    const pals = [
+                        [[54, 228, 242], [24, 138, 174]],
+                        [[96, 176, 255], [42, 96, 192]],
+                        [[78, 238, 176], [28, 144, 102]],
+                    ];
+                    [this.col, this.dark] = pals[idx % 3];
+                    this.x = rand(22, W - 22);
+                    this.y = rand(38, 136);
+                    this.tx = this.x;
+                    this.ty = this.y;
+                    this.facing = 1;
+                    this.state = "hover";
+                    this.timer = rand(0.3, 1.2);
+                    this.phase = rand(0, TAU);
+                    this.pickTarget();
+                }
+                pickTarget() {
+                    this.tx = rand(18, W - 18);
+                    this.ty = rand(34, 148);
+                    this.facing = this.tx >= this.x ? 1 : -1;
+                }
+                update(dt) {
+                    this.phase += dt * 42.0;
+                    if (this.state === "hover") {
+                        this.timer -= dt;
+                        this.y += Math.sin(this.phase * 0.25) * 3.2 * dt;
+                        if (this.timer <= 0) {
+                            this.state = "dart";
+                            this.pickTarget();
+                        }
+                    } else {
+                        const dx = this.tx - this.x;
+                        const dy = this.ty - this.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 4.0) {
+                            this.state = "hover";
+                            this.timer = rand(0.7, 1.8);
+                        } else {
+                            this.x += (dx / dist) * 72.0 * dt;
+                            this.y += (dy / dist) * 72.0 * dt;
+                        }
+                    }
+                }
+                draw() {
+                    const ix = Math.round(this.x);
+                    const iy = Math.round(this.y);
+                    const f = this.facing;
+                    const [r, g, b] = this.col;
+                    const [dr, dg, db] = this.dark;
+                    const wingUp = Math.floor(this.phase) & 1;
+
+                    const wingPts = wingUp
+                        ? [[-1, -2], [-2, -3], [-3, -3], [-1, -1], [0, -2], [1, -3]]
+                        : [[-1, -1], [-3, -2], [-4, -1], [0, -1], [1, -2]];
+                    for (const [wx, wy] of wingPts) {
+                        pblend(buf, ix + wx * f, iy + wy, 240, 252, 255, 0.72);
+                        pblend(buf, ix + wx * f, iy - Math.floor(wy / 2), 214, 246, 255, 0.4);
+                    }
+
+                    for (let k = 1; k < 8; k++) {
+                        const c = (k & 1) ? [dr, dg, db] : [r, g, b];
+                        pset(buf, ix - k * f, iy + (k >= 5 ? 1 : 0), c[0], c[1], c[2]);
+                    }
+
+                    pset(buf, ix, iy, r, g, b);
+                    pset(buf, ix + f, iy, r, g, b);
+                    pset(buf, ix + f, iy - 1, 255, 255, 255);
+                    pset(buf, ix + 2 * f, iy, 28, 38, 52);
+                }
+            }
+
+            class Butterfly {
+                constructor(idx) {
+                    const pals = [
+                        [[255, 148, 76], [255, 218, 138], [58, 32, 28]],
+                        [[255, 228, 92], [255, 250, 186], [146, 108, 34]],
+                        [[118, 206, 255], [206, 244, 255], [38, 76, 138]],
+                        [[255, 152, 210], [255, 224, 244], [132, 52, 98]],
+                    ];
+                    [this.main, this.hi, this.trim] = pals[idx % 4];
+                    this.x = rand(12, W - 12);
+                    this.y = rand(46, 174);
+                    this.vx = (Math.random() < 0.5 ? -1 : 1) * rand(13, 22);
+                    this.baseY = this.y;
+                    this.amp = rand(7, 14);
+                    this.freq = rand(1.8, 3.0);
+                    this.phase = rand(0, TAU);
+                    this.flap = rand(0, TAU);
+                }
+                update(dt) {
+                    this.phase += dt * this.freq;
+                    this.flap += dt * 15.0;
+                    this.x += this.vx * dt;
+                    this.y = this.baseY + Math.sin(this.phase) * this.amp;
+                    if (this.x < -12) { this.x = W + 10; this.baseY = rand(46, 174); }
+                    else if (this.x > W + 12) { this.x = -10; this.baseY = rand(46, 174); }
+                }
+                draw() {
+                    const ix = Math.round(this.x);
+                    const iy = Math.round(this.y);
+                    const f = this.vx >= 0 ? 1 : -1;
+                    const [mr, mg, mb] = this.main;
+                    const [hr, hg, hb] = this.hi;
+                    const [tr, tg, tb] = this.trim;
+                    const stage = Math.floor((Math.sin(this.flap) + 1) * 1.49);
+
+                    pset(buf, ix, iy - 1, tr, tg, tb);
+                    pset(buf, ix, iy, tr, tg, tb);
+                    pset(buf, ix, iy + 1, tr, tg, tb);
+
+                    if (stage === 2) {
+                        for (const sx of [-1, 1]) {
+                            pset(buf, ix + sx, iy - 2, mr, mg, mb);
+                            pset(buf, ix + 2 * sx, iy - 2, tr, tg, tb);
+                            pset(buf, ix + sx, iy - 1, hr, hg, hb);
+                            pset(buf, ix + 2 * sx, iy - 1, mr, mg, mb);
+                            pset(buf, ix + 3 * sx, iy - 1, tr, tg, tb);
+                            pset(buf, ix + sx, iy, mr, mg, mb);
+                            pset(buf, ix + 2 * sx, iy, mr, mg, mb);
+                            pset(buf, ix + sx, iy + 1, mr, mg, mb);
+                            pset(buf, ix + 2 * sx, iy + 1, tr, tg, tb);
+                        }
+                    } else if (stage === 1) {
+                        for (const sx of [-1, 1]) {
+                            pset(buf, ix + sx, iy - 2, mr, mg, mb);
+                            pset(buf, ix + sx, iy - 1, hr, hg, hb);
+                            pset(buf, ix + 2 * sx, iy - 1, tr, tg, tb);
+                            pset(buf, ix + sx, iy, mr, mg, mb);
+                            pset(buf, ix + sx, iy + 1, tr, tg, tb);
+                        }
+                    } else {
+                        pset(buf, ix - f, iy - 2, mr, mg, mb);
+                        pset(buf, ix - f, iy - 3, tr, tg, tb);
+                        pset(buf, ix - f, iy - 1, hr, hg, hb);
+                        pset(buf, ix - 2 * f, iy - 2, mr, mg, mb);
+                    }
+                }
+            }
+
+            class Ladybug {
+                constructor(mode) {
+                    this.mode = mode;
+                    this.t = rand(0, TAU);
+                    this.dir = 1;
+                    this.x = rand(36, W - 36);
+                    this.y = 212;
+                    this.flying = mode === "flyer";
+                    this.timer = rand(2.0, 4.5);
+                    this.vx = 18;
+                    this.vy = -6;
+                }
+                update(dt, swayX, swayY) {
+                    this.t += dt;
+                    if (this.mode === "leaf") {
+                        const u = 0.5 + 0.38 * Math.sin(this.t * 0.55);
+                        this.dir = Math.cos(this.t * 0.55) >= 0 ? 1 : -1;
+                        const stemX = STEM_BOTTOM_X + swayX * 0.45;
+                        const stemY = 176 + swayY * 0.45;
+                        this.x = stemX + 3 + u * 21;
+                        this.y = stemY - 3 - Math.sin(u * Math.PI) * 6 - u * 4;
+                    } else if (this.mode === "ground") {
+                        this.x += this.dir * 8.5 * dt;
+                        this.y = 212 + Math.sin(this.x * 0.08) * 3;
+                        if (this.x < 34) this.dir = 1;
+                        else if (this.x > W - 34) this.dir = -1;
+                    } else {
+                        this.timer -= dt;
+                        if (this.flying) {
+                            this.x += this.vx * dt;
+                            this.y += Math.sin(this.t * 3.8) * 24.0 * dt + this.vy * dt;
+                            if (this.x < 16) this.vx = Math.abs(this.vx);
+                            else if (this.x > W - 16) this.vx = -Math.abs(this.vx);
+                            if (this.y < 64) this.vy = Math.abs(this.vy) + 4;
+                            else if (this.y > 186) this.vy = -Math.abs(this.vy) - 4;
+                            this.dir = this.vx >= 0 ? 1 : -1;
+                            if (this.timer <= 0) {
+                                this.flying = false;
+                                this.timer = rand(1.4, 2.8);
+                            }
+                        } else if (this.timer <= 0) {
+                            this.flying = true;
+                            this.timer = rand(2.8, 5.0);
+                            this.vx = (Math.random() < 0.5 ? -1 : 1) * rand(18, 28);
+                            this.vy = rand(-10, 10);
+                        }
+                    }
+                }
+                draw() {
+                    const ix = Math.round(this.x);
+                    const iy = Math.round(this.y);
+                    const f = this.dir;
+
+                    if (this.flying) {
+                        const wy = (Math.floor(this.t * 32) & 1) ? -2 : -1;
+                        pblend(buf, ix - f, iy + wy, 240, 248, 255, 0.7);
+                        pblend(buf, ix - 2 * f, iy + wy - 1, 240, 248, 255, 0.6);
+                        pblend(buf, ix, iy + wy - 1, 240, 248, 255, 0.65);
+                    }
+
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -2; dx <= 1; dx++) {
+                            if (dy === -1 && (dx === -2 || dx === 1)) continue;
+                            if (dy === 1 && dx === -2) continue;
+                            pset(buf, ix + dx * f, iy + dy, 232, 42, 52);
+                        }
+                    }
+
+                    pset(buf, ix - f, iy - 1, 255, 192, 196);
+                    pset(buf, ix, iy, 28, 24, 30);
+                    pset(buf, ix - 2 * f, iy, 28, 24, 30);
+                    pset(buf, ix - f, iy + 1, 28, 24, 30);
+                    pset(buf, ix + 2 * f, iy, 26, 24, 32);
+                    pset(buf, ix + 2 * f, iy + 1, 26, 24, 32);
+                }
+            }
+
+            // ---------- Main Game Engine ----------
+            class Game {
+                constructor() {
+                    this.time = 0;
+                    this.smoke = new ChimneySmoke();
+                    this.ambient = Array.from({ length: 18 }, () => new AmbientParticle());
+                    this.dragonflies = Array.from({ length: 3 }, (_, i) => new Dragonfly(i));
+                    this.butterflies = Array.from({ length: 4 }, (_, i) => new Butterfly(i));
+                    this.ladybugs = [new Ladybug("leaf"), new Ladybug("ground"), new Ladybug("flyer")];
+                    this.eevee = new Eevee();
+                    this.reset(false);
+                }
+
+                reset(playSound = true) {
+                    if (playSound) playSFX("reset");
+
+                    // Guaranteed odd petal count (11, 13, 15, or 17) so final pluck is always "LOVES ME"
+                    const nPetals = 2 * pick([5, 6, 7, 8]) + 1;
+                    this.petals = [];
+                    const baseRot = rand(0, TAU / nPetals);
+                    for (let i = 0; i < nPetals; i++) {
+                        const ang = baseRot + i * (TAU / nPetals) + rand(-0.04, 0.04);
+                        const layer = i & 1;
+                        const length = layer === 1 ? 33.5 : 31.0;
+                        this.petals.push({
+                            state: "attached",
+                            angle: ang,
+                            layer,
+                            pixels: bakePetal(ang, length, 1.0, layer),
+                            x: 0, y: 0,
+                            vx: 0, vy: 0,
+                            rot: ang, vrot: 0,
+                            sway: rand(0, TAU),
+                        });
+                    }
+
+                    this.plucks = 0;
+                    this.text = "";
+                    this.textLoves = true;
+                    this.textAge = 999;
+                    this.done = false;
+                    this.doneTimer = 0;
+                    this.recoilX = 0;
+                    this.recoilY = 0;
+                    this.bits = [];
+                    this.hearts = [];
+                    this.heartCd = 0;
+                }
+
+                flowerCenter() {
+                    const swayX = 2.8 * Math.sin(this.time * 1.45);
+                    const swayY = 0.7 * Math.cos(this.time * 2.9);
+                    return [
+                        CX_BASE + swayX + this.recoilX,
+                        CY_BASE + swayY + this.recoilY,
+                        swayX,
+                        swayY,
+                    ];
+                }
+
+                pluck(clickX = null, clickY = null) {
+                    const attached = this.petals.filter((p) => p.state === "attached");
+                    if (attached.length === 0) {
+                        if (this.done && this.doneTimer > 0.4) this.reset(true);
+                        return;
+                    }
+
+                    const [cx, cy] = this.flowerCenter();
+                    let chosen;
+                    if (clickX !== null && clickY !== null) {
+                        let bestDist = Infinity;
+                        for (const p of attached) {
+                            const px = cx + Math.cos(p.angle) * 24.0;
+                            const py = cy + Math.sin(p.angle) * 24.0;
+                            const d2 = (px - clickX) ** 2 + (py - clickY) ** 2;
+                            if (d2 < bestDist) {
+                                bestDist = d2;
+                                chosen = p;
+                            }
+                        }
+                    } else {
+                        chosen = pick(attached);
+                    }
+
+                    chosen.state = "falling";
+                    chosen.x = cx;
+                    chosen.y = cy;
+                    chosen.vx = Math.cos(chosen.angle) * rand(22, 38);
+                    chosen.vy = Math.sin(chosen.angle) * rand(10, 22) - 18.0;
+                    chosen.rot = chosen.angle;
+                    chosen.vrot = (Math.random() < 0.5 ? -1 : 1) * rand(2.0, 4.2);
+
+                    this.recoilX -= Math.cos(chosen.angle) * 3.4;
+                    this.recoilY -= Math.sin(chosen.angle) * 2.2;
+
+                    const bx = cx + Math.cos(chosen.angle) * 12.0;
+                    const by = cy + Math.sin(chosen.angle) * 12.0;
+                    for (let k = 0; k < 7; k++) {
+                        const a = chosen.angle + rand(-0.9, 0.9);
+                        const sp = rand(14, 42);
+                        this.bits.push({
+                            x: bx, y: by,
+                            vx: Math.cos(a) * sp,
+                            vy: Math.sin(a) * sp - 12.0,
+                            life: rand(0.35, 0.7),
+                            col: pick([[255, 255, 255], [255, 236, 108], [255, 248, 200]]),
+                        });
+                    }
+
+                    this.plucks += 1;
+                    this.textLoves = (this.plucks & 1) === 1;
+                    this.text = this.textLoves ? "LOVES ME" : "LOVES ME NOT";
+                    this.textAge = 0;
+
+                    if (attached.length === 1) {
+                        this.done = true;
+                        this.doneTimer = 0;
+                        this.eevee.triggerCelebrate();
+                        playSFX("finale");
+                    } else {
+                        playSFX("pluck");
+                        playSFX(this.textLoves ? "loves_me" : "loves_me_not");
+                    }
+                }
+
+                update(dt) {
+                    this.time += dt;
+                    this.textAge += 1;
+
+                    const decay = Math.max(0, 1 - dt * 9.0);
+                    this.recoilX *= decay;
+                    this.recoilY *= decay;
+
+                    for (const cl of CLOUDS) {
+                        cl.x += cl.speed * dt;
+                        if (cl.x > W + 32) cl.x = -32;
+                    }
+
+                    this.smoke.update(dt);
+                    for (const ap of this.ambient) ap.update(dt);
+
+                    for (const p of this.petals) {
+                        if (p.state === "falling") {
+                            p.sway += dt * 4.2;
+                            p.vx = p.vx * (1 - dt * 1.4) + Math.sin(p.sway) * 22.0 * dt;
+                            p.vy = Math.min(44.0, p.vy + 34.0 * dt);
+                            p.x += p.vx * dt;
+                            p.y += p.vy * dt;
+                            p.rot += p.vrot * dt;
+                            if (p.y > H + 36) p.state = "gone";
+                        }
+                    }
+
+                    const aliveBits = [];
+                    for (const b of this.bits) {
+                        b.life -= dt;
+                        if (b.life > 0) {
+                            b.vy += 68.0 * dt;
+                            b.x += b.vx * dt;
+                            b.y += b.vy * dt;
+                            aliveBits.push(b);
+                        }
+                    }
+                    this.bits = aliveBits;
+
+                    const [cx, cy, swayX, swayY] = this.flowerCenter();
+                    if (this.done) {
+                        this.doneTimer += dt;
+                        this.heartCd -= dt;
+                        if (this.heartCd <= 0) {
+                            this.heartCd = 0.16;
+                            this.hearts.push({
+                                x: cx + rand(-16, 16),
+                                y: cy - 10 + rand(-4, 4),
+                                vy: -rand(18, 30),
+                                sway: rand(0, TAU),
+                                life: rand(1.6, 2.5),
+                                col: pick([[255, 102, 158], [255, 152, 198], [255, 88, 124], [255, 222, 104]]),
+                            });
+                        }
+                    }
+
+                    const aliveHearts = [];
+                    for (const h of this.hearts) {
+                        h.life -= dt;
+                        if (h.life > 0) {
+                            h.sway += dt * 3.5;
+                            h.x += Math.sin(h.sway) * 12.0 * dt;
+                            h.y += h.vy * dt;
+                            aliveHearts.push(h);
+                        }
+                    }
+                    this.hearts = aliveHearts;
+
+                    this.eevee.update(dt);
+                    for (const d of this.dragonflies) d.update(dt);
+                    for (const bf of this.butterflies) bf.update(dt);
+                    for (const lb of this.ladybugs) lb.update(dt, swayX, swayY);
+                }
+
+                drawClouds() {
+                    for (const cl of CLOUDS) {
+                        const cx = Math.round(cl.x);
+                        const cy = cl.y;
+                        for (const [ox, oy, rx, ry] of cl.puffs) {
+                            const rx2 = rx * rx + 0.1;
+                            const ry2 = ry * ry + 0.1;
+                            for (let dy = -ry + 2; dy <= ry + 1; dy++) {
+                                for (let dx = -rx; dx <= rx; dx++) {
+                                    if ((dx * dx) / rx2 + ((dy - 1) * (dy - 1)) / ry2 <= 1) {
+                                        pset(buf, cx + ox + dx, cy + oy + dy, 168, 220, 250);
+                                    }
+                                }
+                            }
+                        }
+                        for (const [ox, oy, rx, ry] of cl.puffs) {
+                            const rx2 = rx * rx + 0.1;
+                            const ry2 = ry * ry + 0.1;
+                            for (let dy = -ry + 1; dy <= ry; dy++) {
+                                const c = dy < ry - 2 ? [224, 246, 255] : [196, 234, 252];
+                                for (let dx = -rx; dx <= rx; dx++) {
+                                    if ((dx * dx) / rx2 + (dy * dy) / ry2 <= 1) {
+                                        pset(buf, cx + ox + dx, cy + oy + dy, c[0], c[1], c[2]);
+                                    }
+                                }
+                            }
+                        }
+                        for (const [ox, oy, rx, ry] of cl.puffs) {
+                            const rx2 = Math.max(1, rx - 1) ** 2 + 0.1;
+                            const ry2 = Math.max(1, ry - 1) ** 2 + 0.1;
+                            for (let dy = -ry; dy < ry - 1; dy++) {
+                                for (let dx = -rx + 1; dx < rx; dx++) {
+                                    if ((dx * dx) / rx2 + ((dy + 1) * (dy + 1)) / ry2 <= 1) {
+                                        pset(buf, cx + ox + dx, cy + oy + dy, 255, 254, 250);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                drawLanceLeaf(x0, y0, side, length, rise) {
+                    const steps = Math.floor(length * 2);
+                    for (let s = 0; s <= steps; s++) {
+                        const t = s / steps;
+                        const lx = x0 + side * (t * length);
+                        const ly = y0 - Math.sin(t * Math.PI) * 6.0 - t * rise;
+                        const hw = Math.max(0, Math.sin(t * Math.PI) * 4.4 * (1 - 0.25 * t));
+                        const ix = Math.round(lx);
+                        const iy = Math.round(ly);
+                        const ihw = Math.ceil(hw);
+                        for (let dy = -ihw; dy <= ihw; dy++) {
+                            let col;
+                            if (Math.abs(dy) === ihw) col = [24, 88, 42];
+                            else if (dy === 0 && t > 0.12 && t < 0.85) col = [132, 222, 102];
+                            else if (dy < 0) col = [84, 190, 78];
+                            else col = [48, 146, 58];
+                            pset(buf, ix, iy + dy, col[0], col[1], col[2]);
+                        }
+                    }
+                }
+
+                drawStemAndLeaves(cx, cy, swayX, swayY) {
+                    const bx = STEM_BOTTOM_X;
+                    const by = STEM_BOTTOM_Y;
+                    const mx = bx + swayX * 0.35;
+                    const my = (by + cy) * 0.5;
+                    const steps = 46;
+
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / steps;
+                        const inv = 1 - t;
+                        const x = inv * inv * bx + 2 * inv * t * mx + t * t * cx;
+                        const y = inv * inv * by + 2 * inv * t * my + t * t * cy;
+                        const ix = Math.round(x);
+                        const iy = Math.round(y);
+                        pset(buf, ix - 2, iy, 24, 88, 40);
+                        pset(buf, ix - 1, iy, 102, 206, 86);
+                        pset(buf, ix, iy, 58, 162, 62);
+                        pset(buf, ix + 1, iy, 36, 120, 48);
+                    }
+
+                    const s1x = bx + swayX * 0.45;
+                    const s1y = 176 + swayY * 0.45;
+                    this.drawLanceLeaf(s1x - 1, s1y, -1, 25, 8);
+                    this.drawLanceLeaf(s1x + 1, s1y - 2, 1, 26, 9);
+
+                    const s2x = bx + swayX * 0.2;
+                    const s2y = 198 + swayY * 0.2;
+                    this.drawLanceLeaf(s2x - 1, s2y, -1, 20, 4);
+                    this.drawLanceLeaf(s2x + 1, s2y + 1, 1, 19, 3);
+                }
+
+                drawHeart(x, y, col) {
+                    const shape = [".#.#.", "#####", "#####", ".###.", "..#.."];
+                    const ix = Math.round(x) - 2;
+                    const iy = Math.round(y) - 2;
+                    const [r, g, b] = col;
+                    for (let ry = 0; ry < 5; ry++) {
+                        const row = shape[ry];
+                        for (let rx = 0; rx < 5; rx++) {
+                            if (row[rx] === "#") {
+                                if (rx === 1 && ry === 1) pset(buf, ix + rx, iy + ry, 255, 234, 242);
+                                else pset(buf, ix + rx, iy + ry, r, g, b);
+                            }
+                        }
+                    }
+                }
+
+                drawGrass() {
+                    for (let i = 0; i < GRASS.length; i++) {
+                        const [gx, gy, len, col, phase] = GRASS[i];
+                        const lean = Math.sin(this.time * 2.0 + phase) * 2.2;
+                        drawLineThick(buf, gx, gy, gx + lean, gy - len, col, 1);
+                    }
+                }
+
+                render() {
+                    // 1. Pre-baked Cottagecore Background
+                    buf.set(BG_BUF);
+
+                    // 2. Drifting Cumulus Clouds & Chimney Smoke
+                    this.drawClouds();
+                    this.smoke.draw();
+
+                    // 3. Parallax Tree Canopy Overlay
+                    for (let i = 0; i < CANOPY_SPANS.length; i++) {
+                        buf.set(CANOPY_SPANS[i].data, CANOPY_SPANS[i].b0);
+                    }
+
+                    // 4. Eevee Running Across the Meadow
+                    this.eevee.draw();
+
+                    // 5. Drifting Sakura Petals & Sunlit Pollen Motes
+                    for (const ap of this.ambient) ap.draw();
+
+                    // 6. Hero White Zinnia
+                    const [cx, cy, swayX, swayY] = this.flowerCenter();
+                    this.drawStemAndLeaves(cx, cy, swayX, swayY);
+
+                    for (const p of this.petals) {
+                        if (p.state === "falling") {
+                            const normRot = ((p.rot % TAU) + TAU) % TAU;
+                            const frameIdx = Math.floor((normRot / TAU) * 24) % 24;
+                            drawBakedPixels(FALL_SPRITES[frameIdx], Math.round(p.x), Math.round(p.y));
+                        }
+                    }
+
+                    const icx = Math.round(cx);
+                    const icy = Math.round(cy);
+                    for (let layerPass = 0; layerPass <= 1; layerPass++) {
+                        for (const p of this.petals) {
+                            if (p.state === "attached" && p.layer === layerPass) {
+                                drawBakedPixels(p.pixels, icx, icy);
+                            }
+                        }
+                    }
+                    drawBakedPixels(CENTER_PIXELS, icx, icy);
+
+                    for (const b of this.bits) {
+                        pset(buf, Math.round(b.x), Math.round(b.y), b.col[0], b.col[1], b.col[2]);
+                    }
+
+                    // 7. Foreground Grass & Meadow Critters
+                    this.drawGrass();
+                    for (const lb of this.ladybugs) lb.draw();
+                    for (const bf of this.butterflies) bf.draw();
+                    for (const d of this.dragonflies) d.draw();
+
+                    for (const h of this.hearts) this.drawHeart(h.x, h.y, h.col);
+
+                    // 8. Pixel UI Text
+                    if (this.text) {
+                        let mainC, hiC;
+                        if (this.textAge < 4) {
+                            mainC = [255, 255, 255];
+                            hiC = [255, 255, 255];
+                        } else if (this.done && (Math.floor(this.doneTimer * 3.5) & 1)) {
+                            mainC = [255, 248, 174];
+                            hiC = [255, 255, 240];
+                        } else if (this.textLoves) {
+                            mainC = [64, 236, 86];
+                            hiC = [168, 255, 174];
+                        } else {
+                            mainC = [114, 158, 248];
+                            hiC = [176, 206, 255];
+                        }
+                        drawText(this.text, 12, mainC, hiC, [24, 38, 42], 2);
+                    }
+
+                    if (this.done && this.doneTimer > 1.2) {
+                        if ((Math.floor(this.doneTimer * 2.2) & 1) === 0) {
+                            drawText("TAP!", 224, [255, 254, 212], [255, 255, 255], [24, 38, 42], 1);
+                        }
+                    }
+
+                    ctx.putImageData(imgData, 0, 0);
+                }
+            }
+
+            // ---------- Boot & Loop ----------
+            const game = new Game();
 
             canvas.addEventListener("pointerdown", (e) => {
                 const rect = canvas.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 180;
-                const y = ((e.clientY - rect.top) / rect.height) * 240;
-                pyClick(x, y);
+                const x = ((e.clientX - rect.left) / rect.width) * W;
+                const y = ((e.clientY - rect.top) / rect.height) * H;
+                game.pluck(x, y);
             });
 
             window.addEventListener("keydown", (e) => {
                 if (e.code === "Space") {
                     e.preventDefault();
-                    pySpace();
+                    game.pluck();
                 } else if (e.key === "r" || e.key === "R") {
-                    pyReset();
+                    game.reset(true);
                 }
             });
 
-            pyTick(0.016);
-            loading.classList.add("hidden");
+            game.update(0.016);
+            game.render();
 
             let last = performance.now();
             let accum = 0;
@@ -1798,25 +1944,13 @@ def on_reset():
                 if (accum >= FRAME_MS) {
                     const dt = Math.min(accum / 1000, 0.05);
                     accum = 0;
-                    pyTick(dt);
-
-                    const view = pyBuf.getBuffer("u8clamped");
-                    try {
-                        imgData.data.set(view.data);
-                    } finally {
-                        view.release();
-                    }
-                    ctx.putImageData(imgData, 0, 0);
+                    game.update(dt);
+                    game.render();
                 }
                 requestAnimationFrame(loop);
             }
             requestAnimationFrame(loop);
-        }
-
-        boot().catch((err) => {
-            document.getElementById("loading").textContent = "Load error: " + err;
-            console.error(err);
-        });
+        })();
     </script>
 </body>
 
